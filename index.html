@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.4)</title>
+  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.6)</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -107,7 +107,7 @@
                 </h1>
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   <i data-lucide="lock" class="w-3 h-3"></i>
-                  SOLO LECTURA v5.4
+                  SOLO LECTURA v5.6
                 </span>
               </div>
               <p class="text-xs text-stone-500 dark:text-stone-400">
@@ -604,6 +604,9 @@
                 <th class="py-3.5 px-4 text-right cursor-pointer hover:text-ember-500 select-none" onclick="sortTable('share')">
                   <div class="flex items-center justify-end gap-1">% Mix <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
                 </th>
+                <th class="py-3.5 px-4 text-right cursor-pointer hover:text-ember-500 select-none" onclick="sortTable('gramsPerPers')" title="Gramos promedio por persona según los filtros activos (FDS y Día)">
+                  <div class="flex items-center justify-end gap-1 text-sky-600 dark:text-sky-400">g/pers <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
+                </th>
                 <th id="thVariation" class="py-3.5 px-4 text-right cursor-pointer hover:text-ember-500 select-none" onclick="sortTable('variation')">
                   <div class="flex items-center justify-end gap-1">Var. vs FDS Ant. <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
                 </th>
@@ -784,7 +787,7 @@
 
   <!-- Footer (Solo Lectura — sin botones de edición ni enlaces a la hoja) -->
   <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 border-t border-stone-200/60 dark:border-charcoal-800 mt-8">
-    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.4)</p>
+    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.6)</p>
     <div class="flex items-center gap-3">
       <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -1474,11 +1477,91 @@
       return personasDataset.find(p => normKey(p.id) === k) || null;
     }
 
+    function formatRangeFromDates(startStr, endStr) {
+      const p1 = String(startStr || "").match(/^(\d{1,2})[\/\-](\d{1,2})/);
+      const p2 = String(endStr || "").match(/^(\d{1,2})[\/\-](\d{1,2})/);
+      if (p1 && p2) {
+        const d1 = parseInt(p1[1], 10);
+        const m1 = MONTH_NAMES_ES[p1[2].padStart(2, "0")] || p1[2];
+        const d2 = parseInt(p2[1], 10);
+        const m2 = MONTH_NAMES_ES[p2[2].padStart(2, "0")] || p2[2];
+        return m1 === m2 ? `${d1}-${d2} ${m2}` : `${d1} ${m1} - ${d2} ${m2}`;
+      }
+      return "";
+    }
+
+    function getUnifiedFdsCatalog() {
+      const list = [];
+      const seen = new Set();
+
+      fdsDataset.forEach(fds => {
+        const k = normKey(fds.id);
+        if (!seen.has(k)) {
+          seen.add(k);
+          list.push({
+            id: fds.id,
+            range: fds.range || "",
+            hasProteins: true,
+            hasPersonas: !!getPersonasForFds(fds.id)
+          });
+        }
+      });
+
+      personasDataset.forEach(p => {
+        const k = normKey(p.id);
+        if (!seen.has(k)) {
+          seen.add(k);
+          list.push({
+            id: p.id,
+            range: formatRangeFromDates(p.startDate, p.endDate),
+            hasProteins: false,
+            hasPersonas: true
+          });
+        }
+      });
+
+      burgerFdsKeys.forEach(bk => {
+        const k = normKey(bk);
+        if (!seen.has(k)) {
+          seen.add(k);
+          list.push({
+            id: bk,
+            range: "",
+            hasProteins: false,
+            hasPersonas: false
+          });
+        }
+      });
+
+      return list;
+    }
+
+    function getFilteredUnifiedFdsCatalog() {
+      const catalog = getUnifiedFdsCatalog();
+      if (!catalog.length) return [];
+
+      if (state.selectedFDS === "RANGE" && state.rangeStart && state.rangeEnd) {
+        const idxA = catalog.findIndex(f => normKey(f.id) === normKey(state.rangeStart));
+        const idxB = catalog.findIndex(f => normKey(f.id) === normKey(state.rangeEnd));
+        if (idxA >= 0 && idxB >= 0) {
+          const from = Math.min(idxA, idxB);
+          const to = Math.max(idxA, idxB);
+          return catalog.slice(from, to + 1);
+        }
+      }
+
+      if (state.selectedFDS !== "ALL" && state.selectedFDS !== "RANGE") {
+        return catalog.filter(f => normKey(f.id) === normKey(state.selectedFDS));
+      }
+
+      return catalog;
+    }
+
     function getFilteredPersonasEntries() {
       if (state.selectedFDS === "ALL") {
         return personasDataset;
       }
-      const allowedIds = new Set(getFilteredFdsList().map(f => normKey(f.id)));
+      const allowedIds = new Set(getFilteredUnifiedFdsCatalog().map(f => normKey(f.id)));
       return personasDataset.filter(p => allowedIds.has(normKey(p.id)));
     }
 
@@ -1727,9 +1810,14 @@
         populateFilterDropdowns();
         applyFilters();
 
-        const extraLabel = protRes.fdsAdded > 0 ? ` (+${protRes.fdsAdded} nuevos)` : "";
-        setSyncBadge("live", `En vivo • Solo Lectura (${hora}) • ${fdsDataset.length} FDS${extraLabel}`);
-        if (manual) showToast(`Datos oficiales actualizados (${fdsDataset.length} FDS • ${protRes.rowsRead}P / ${burgRes.rowsRead}B / ${persRes.rowsRead} Afluencia)`);
+        const unifiedCount = getUnifiedFdsCatalog().length;
+        const personasOnlyCount = Math.max(0, unifiedCount - fdsDataset.length);
+        const extraParts = [];
+        if (protRes.fdsAdded > 0) extraParts.push(`+${protRes.fdsAdded} nuevos`);
+        if (personasOnlyCount > 0) extraParts.push(`+${personasOnlyCount} solo afluencia`);
+        const extraLabel = extraParts.length ? ` (${extraParts.join(", ")})` : "";
+        setSyncBadge("live", `En vivo • Solo Lectura (${hora}) • ${unifiedCount} FDS${extraLabel}`);
+        if (manual) showToast(`Datos oficiales actualizados (${unifiedCount} FDS • ${protRes.rowsRead}P / ${burgRes.rowsRead}B / ${persRes.rowsRead} Afluencia)`);
       } catch (err) {
         console.warn("Error sincronizando API privada:", err);
         setSyncBadge("warn", `Sin conexión temporal • Mostrando base (${fdsDataset.length} FDS)`);
@@ -1802,22 +1890,9 @@
 
     function getFilteredFdsList() {
       if (!fdsDataset.length) return [];
-
-      if (state.selectedFDS === "RANGE" && state.rangeStart && state.rangeEnd) {
-        const idxA = fdsDataset.findIndex(f => f.id === state.rangeStart);
-        const idxB = fdsDataset.findIndex(f => f.id === state.rangeEnd);
-        if (idxA >= 0 && idxB >= 0) {
-          const from = Math.min(idxA, idxB);
-          const to = Math.max(idxA, idxB);
-          return fdsDataset.slice(from, to + 1);
-        }
-      }
-
-      if (state.selectedFDS !== "ALL" && state.selectedFDS !== "RANGE") {
-        return fdsDataset.filter(f => f.id === state.selectedFDS);
-      }
-
-      return fdsDataset;
+      if (state.selectedFDS === "ALL") return fdsDataset;
+      const allowedIds = new Set(getFilteredUnifiedFdsCatalog().map(f => normKey(f.id)));
+      return fdsDataset.filter(f => allowedIds.has(normKey(f.id)));
     }
 
     function getSelectedPeriodLabel(forFilename = false) {
@@ -1836,14 +1911,15 @@
      */
     function renderQuickRangeButtons() {
       const container = document.getElementById("quickRangeButtons");
-      if (!container || !fdsDataset.length) return;
+      const catalog = getUnifiedFdsCatalog();
+      if (!container || !catalog.length) return;
 
-      const lastId = fdsDataset[fdsDataset.length - 1].id;
+      const lastId = catalog[catalog.length - 1].id;
       const isAllActive = state.selectedFDS === "ALL";
 
       const monthsOrder = [];
       const monthRanges = {};
-      fdsDataset.forEach(fds => {
+      catalog.forEach(fds => {
         const m = getMonthFromFdsId(fds.id);
         if (!m) return;
         if (!monthRanges[m]) {
@@ -1854,17 +1930,17 @@
         }
       });
 
-      const last4Start = fdsDataset[Math.max(0, fdsDataset.length - 4)].id;
+      const last4Start = catalog[Math.max(0, catalog.length - 4)].id;
       const isLast4Active =
         (state.selectedFDS === "RANGE" && state.rangeStart === last4Start && state.rangeEnd === lastId) ||
-        (fdsDataset.length <= 4 && isAllActive);
+        (catalog.length <= 4 && isAllActive);
 
       const activeBtnCls = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ember-500 text-white shadow-sm transition";
       const idleBtnCls = "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 dark:bg-charcoal-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-charcoal-700 hover:border-ember-500 hover:text-ember-500 transition";
 
       let html = `
         <button type="button" onclick="applyQuickRange('ALL')" class="${isAllActive ? activeBtnCls : idleBtnCls}">
-          Todos (${fdsDataset.length})
+          Todos (${catalog.length})
         </button>
         <button type="button" onclick="applyQuickRange('LAST4')" class="${isLast4Active && !isAllActive ? activeBtnCls : idleBtnCls}">
           Últimos 4 FDS
@@ -1890,15 +1966,18 @@
     function populateFilterDropdowns() {
       const fdsSelect = document.getElementById("filterFDS");
       const currentFds = state.selectedFDS;
+      const catalog = getUnifiedFdsCatalog();
 
-      const allFdsEntries = fdsDataset.map(fds => ({
-        id: fds.id,
-        label: fds.range ? `${fds.id} (${fds.range})` : fds.id
-      }));
-      burgerFdsKeys.forEach(bk => {
-        if (!allFdsEntries.some(e => normKey(e.id) === normKey(bk))) {
-          allFdsEntries.push({ id: bk, label: `${bk} (Solo Burgers)` });
-        }
+      const allFdsEntries = catalog.map(entry => {
+        let suffix = "";
+        if (!entry.hasProteins && entry.hasPersonas) suffix = "Solo Personas";
+        else if (!entry.hasProteins && !entry.hasPersonas) suffix = "Solo Burgers";
+
+        const details = [entry.range, suffix].filter(Boolean).join(" • ");
+        return {
+          id: entry.id,
+          label: details ? `${entry.id} (${details})` : entry.id
+        };
       });
 
       fdsSelect.innerHTML = `<option value="ALL">Todos los FDS (${allFdsEntries.length})</option>`;
@@ -1924,23 +2003,22 @@
 
       const startSelect = document.getElementById("filterRangeStart");
       const endSelect = document.getElementById("filterRangeEnd");
-      if (startSelect && endSelect && fdsDataset.length > 0) {
-        const optionsHtml = fdsDataset.map(fds => {
-          const label = fds.range ? `${fds.id} (${fds.range})` : fds.id;
-          return `<option value="${fds.id}">${label}</option>`;
-        }).join("");
+      if (startSelect && endSelect && catalog.length > 0) {
+        const optionsHtml = allFdsEntries.map(entry =>
+          `<option value="${entry.id}">${entry.label}</option>`
+        ).join("");
         startSelect.innerHTML = optionsHtml;
         endSelect.innerHTML = optionsHtml;
 
-        const firstId = fdsDataset[0].id;
-        const lastId = fdsDataset[fdsDataset.length - 1].id;
+        const firstId = catalog[0].id;
+        const lastId = catalog[catalog.length - 1].id;
 
         if (state.selectedFDS === "RANGE" &&
-            fdsDataset.some(f => f.id === state.rangeStart) &&
-            fdsDataset.some(f => f.id === state.rangeEnd)) {
+            catalog.some(f => f.id === state.rangeStart) &&
+            catalog.some(f => f.id === state.rangeEnd)) {
           startSelect.value = state.rangeStart;
           endSelect.value = state.rangeEnd;
-        } else if (state.selectedFDS !== "ALL" && fdsDataset.some(f => f.id === state.selectedFDS)) {
+        } else if (state.selectedFDS !== "ALL" && catalog.some(f => f.id === state.selectedFDS)) {
           startSelect.value = state.selectedFDS;
           endSelect.value = state.selectedFDS;
         } else {
@@ -1964,9 +2042,9 @@
 
       // Actualizar etiqueta del período en el footer
       const footerPeriod = document.getElementById("footerPeriodLabel");
-      if (footerPeriod && fdsDataset.length > 0) {
-        const firstM = MONTH_NAMES_ES[getMonthFromFdsId(fdsDataset[0].id)] || "Sep";
-        const lastM = MONTH_NAMES_ES[getMonthFromFdsId(fdsDataset[fdsDataset.length - 1].id)] || "Dic";
+      if (footerPeriod && catalog.length > 0) {
+        const firstM = MONTH_NAMES_ES[getMonthFromFdsId(catalog[0].id)] || "Sep";
+        const lastM = MONTH_NAMES_ES[getMonthFromFdsId(catalog[catalog.length - 1].id)] || "Dic";
         footerPeriod.textContent = `• ${firstM} – ${lastM} 2026`;
       }
 
@@ -1990,35 +2068,36 @@
     function onRangeChange(edge) {
       const startSel = document.getElementById("filterRangeStart");
       const endSel = document.getElementById("filterRangeEnd");
-      if (!startSel || !endSel || !fdsDataset.length) return;
+      const catalog = getUnifiedFdsCatalog();
+      if (!startSel || !endSel || !catalog.length) return;
 
-      let startIdx = fdsDataset.findIndex(f => f.id === startSel.value);
-      let endIdx = fdsDataset.findIndex(f => f.id === endSel.value);
+      let startIdx = catalog.findIndex(f => f.id === startSel.value);
+      let endIdx = catalog.findIndex(f => f.id === endSel.value);
       if (startIdx < 0) startIdx = 0;
-      if (endIdx < 0) endIdx = fdsDataset.length - 1;
+      if (endIdx < 0) endIdx = catalog.length - 1;
 
       if (startIdx > endIdx) {
         if (edge === "start") {
           endIdx = startIdx;
-          endSel.value = fdsDataset[endIdx].id;
+          endSel.value = catalog[endIdx].id;
         } else {
           startIdx = endIdx;
-          startSel.value = fdsDataset[startIdx].id;
+          startSel.value = catalog[startIdx].id;
         }
       }
 
-      if (startIdx === 0 && endIdx === fdsDataset.length - 1) {
+      if (startIdx === 0 && endIdx === catalog.length - 1) {
         state.selectedFDS = "ALL";
         state.rangeStart = "";
         state.rangeEnd = "";
       } else if (startIdx === endIdx) {
-        state.selectedFDS = fdsDataset[startIdx].id;
-        state.rangeStart = fdsDataset[startIdx].id;
-        state.rangeEnd = fdsDataset[endIdx].id;
+        state.selectedFDS = catalog[startIdx].id;
+        state.rangeStart = catalog[startIdx].id;
+        state.rangeEnd = catalog[endIdx].id;
       } else {
         state.selectedFDS = "RANGE";
-        state.rangeStart = fdsDataset[startIdx].id;
-        state.rangeEnd = fdsDataset[endIdx].id;
+        state.rangeStart = catalog[startIdx].id;
+        state.rangeEnd = catalog[endIdx].id;
       }
 
       populateFilterDropdowns();
@@ -2026,24 +2105,25 @@
     }
 
     function applyQuickRange(type, monthKey = null) {
-      if (!fdsDataset.length) return;
+      const catalog = getUnifiedFdsCatalog();
+      if (!catalog.length) return;
 
       if (type === "ALL") {
         state.selectedFDS = "ALL";
         state.rangeStart = "";
         state.rangeEnd = "";
       } else if (type === "LAST4") {
-        if (fdsDataset.length <= 4) {
+        if (catalog.length <= 4) {
           state.selectedFDS = "ALL";
           state.rangeStart = "";
           state.rangeEnd = "";
         } else {
           state.selectedFDS = "RANGE";
-          state.rangeStart = fdsDataset[fdsDataset.length - 4].id;
-          state.rangeEnd = fdsDataset[fdsDataset.length - 1].id;
+          state.rangeStart = catalog[catalog.length - 4].id;
+          state.rangeEnd = catalog[catalog.length - 1].id;
         }
       } else if (type === "MONTH" && monthKey) {
-        const monthItems = fdsDataset.filter(f => getMonthFromFdsId(f.id) === monthKey);
+        const monthItems = catalog.filter(f => getMonthFromFdsId(f.id) === monthKey);
         if (!monthItems.length) return;
         const firstId = monthItems[0].id;
         const lastId = monthItems[monthItems.length - 1].id;
@@ -2153,12 +2233,15 @@
 
     function updateContextBanner() {
       const filteredList = getFilteredFdsList();
-      let fdsText = `${fdsDataset.length} Fines de Semana`;
+      const unifiedAll = getUnifiedFdsCatalog();
+      const unifiedFiltered = getFilteredUnifiedFdsCatalog();
+      let fdsText = `${unifiedAll.length} Fines de Semana`;
       if (state.selectedFDS === "RANGE" && state.rangeStart && state.rangeEnd) {
-        fdsText = `Rango ${state.rangeStart} → ${state.rangeEnd} (${filteredList.length} FDS)`;
+        fdsText = `Rango ${state.rangeStart} → ${state.rangeEnd} (${unifiedFiltered.length} FDS)`;
       } else if (state.selectedFDS !== "ALL") {
-        const match = fdsDataset.find(f => f.id === state.selectedFDS);
-        fdsText = match?.range ? `${state.selectedFDS} (${match.range})` : state.selectedFDS;
+        const match = unifiedAll.find(f => normKey(f.id) === normKey(state.selectedFDS));
+        const extra = match && !match.hasProteins && match.hasPersonas ? " • Solo Personas" : "";
+        fdsText = match?.range ? `${state.selectedFDS} (${match.range}${extra})` : `${state.selectedFDS}${extra}`;
       }
 
       const protText = state.selectedProtein === "ALL" ? "Todas las proteínas (13)" : state.selectedProtein;
@@ -2221,7 +2304,10 @@
 
       // KPI 3: Venta Día vs. Personas (mismo día) con selector rápido V | S | D
       const fullDayKg = { V: 0, S: 0, D: 0 };
+      const fullDayPers = { V: 0, S: 0, D: 0 };
       const dayNamesMap = { V: "Viernes", S: "Sábado", D: "Domingo" };
+      const activePersonasAll = getFilteredPersonasEntries();
+
       targetFdsList.forEach(fds => {
         if (!fds.hasDailyBreakdown) return;
         Object.entries(fds.proteins).forEach(([pName, pObj]) => {
@@ -2233,7 +2319,17 @@
         });
       });
 
-      const autoBestKey = ["V", "S", "D"].sort((a, b) => fullDayKg[b] - fullDayKg[a])[0];
+      activePersonasAll.forEach(pEntry => {
+        fullDayPers.V += pEntry.V || 0;
+        fullDayPers.S += pEntry.S || 0;
+        fullDayPers.D += pEntry.D || 0;
+      });
+
+      const allThreeDaysKg = fullDayKg.V + fullDayKg.S + fullDayKg.D;
+      const allThreeDaysPers = fullDayPers.V + fullDayPers.S + fullDayPers.D;
+      const autoBestKey = allThreeDaysKg > 0
+        ? ["V", "S", "D"].sort((a, b) => fullDayKg[b] - fullDayKg[a])[0]
+        : ["V", "S", "D"].sort((a, b) => fullDayPers[b] - fullDayPers[a])[0];
       const activeCardDay = state.kpiCardDay || (state.selectedDay !== "ALL" ? state.selectedDay : autoBestKey);
       const isAutoBest = !state.kpiCardDay && state.selectedDay === "ALL";
 
@@ -2243,13 +2339,12 @@
           : "kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white";
       });
 
-      let cardDayPersonas = 0;
+      const cardDayPersonas = fullDayPers[activeCardDay] || 0;
       let matchedKgForDay = 0;
       let matchedPersForDay = 0;
       targetFdsList.forEach(fds => {
         const pEntry = getPersonasForFds(fds.id);
         const dayPers = pEntry ? (pEntry[activeCardDay] || 0) : 0;
-        cardDayPersonas += dayPers;
 
         if (fds.hasDailyBreakdown && dayPers > 0) {
           let fdsDayKg = 0;
@@ -2265,12 +2360,15 @@
         }
       });
 
+      const unifiedFiltered = getFilteredUnifiedFdsCatalog();
+      const singleUnified = unifiedFiltered.length === 1 ? unifiedFiltered[0] : null;
       const singleFds = targetFdsList.length === 1 ? targetFdsList[0] : null;
-      const singlePersEntry = singleFds ? getPersonasForFds(singleFds.id) : null;
-      const exactDateTxt = singleFds ? getExactDayDateLabel(singleFds.id, singlePersEntry, activeCardDay) : "";
+      const singlePersEntry = singleUnified ? getPersonasForFds(singleUnified.id) : null;
+      const exactDateTxt = singleUnified ? getExactDayDateLabel(singleUnified.id, singlePersEntry, activeCardDay) : "";
       const dayKgVal = fullDayKg[activeCardDay] || 0;
-      const allThreeDaysKg = fullDayKg.V + fullDayKg.S + fullDayKg.D;
-      const daySharePct = allThreeDaysKg > 0 ? ((dayKgVal / allThreeDaysKg) * 100).toFixed(1) : "0.0";
+      const daySharePct = allThreeDaysKg > 0
+        ? ((dayKgVal / allThreeDaysKg) * 100).toFixed(1)
+        : (allThreeDaysPers > 0 ? ((cardDayPersonas / allThreeDaysPers) * 100).toFixed(1) : "0.0");
 
       const labelPrefix = isAutoBest ? "Mejor Día" : "Venta Día";
       document.getElementById("kpiBestDayLabel").textContent = exactDateTxt
@@ -2282,7 +2380,9 @@
       document.getElementById("kpiBestDayPersonas").textContent = cardDayPersonas > 0 ? fmtInt(cardDayPersonas) : "--";
       document.getElementById("kpiBestDayShare").textContent = hasOnlyNoDaily
         ? "Sin desglose diario Kg"
-        : `${daySharePct}% peso ${singleFds ? "del FDS" : "semanal"}`;
+        : (allThreeDaysKg > 0
+            ? `${daySharePct}% peso ${singleUnified ? "del FDS" : "semanal"}`
+            : (allThreeDaysPers > 0 ? `${daySharePct}% afluencia FDS` : "Sin ventas Kg aún"));
       document.getElementById("kpiBestDayGrams").textContent = matchedPersForDay > 0
         ? `${Math.round((matchedKgForDay * 1000) / matchedPersForDay)} g/pers`
         : (cardDayPersonas > 0 ? "Solo afluencia" : "-- g/pers");
@@ -2817,14 +2917,14 @@
           onClick: (e, elements) => {
             if (elements.length > 0) {
               const fdsId = labels[elements[0].index];
-              const existsInSales = fdsDataset.some(f => normKey(f.id) === normKey(fdsId));
-              if (!existsInSales) return;
+              const catalog = getUnifiedFdsCatalog();
+              const match = catalog.find(f => normKey(f.id) === normKey(fdsId));
+              if (!match) return;
               if (normKey(fdsId) === normKey(state.selectedFDS)) {
                 state.selectedFDS = "ALL";
                 state.rangeStart = "";
                 state.rangeEnd = "";
               } else {
-                const match = fdsDataset.find(f => normKey(f.id) === normKey(fdsId));
                 state.selectedFDS = match.id;
                 state.rangeStart = match.id;
                 state.rangeEnd = match.id;
@@ -2935,6 +3035,8 @@
     function getTableRowsData() {
       let cutMap = {};
       const targetFdsList = getFilteredFdsList();
+      const isSingleDay = state.selectedDay !== "ALL";
+      let matchedPersonas = 0;
 
       let prevFdsObj = null;
       let currFdsObj = null;
@@ -2945,24 +3047,38 @@
       }
 
       targetFdsList.forEach(fds => {
+        const pEntry = getPersonasForFds(fds.id);
+        const dayPers = pEntry ? (isSingleDay ? (pEntry[state.selectedDay] || 0) : (pEntry.total || 0)) : 0;
+        let fdsDayTotalKg = 0;
+
         Object.entries(fds.proteins).forEach(([pName, pObj]) => {
-          if (!cutMap[pName]) cutMap[pName] = { V: 0, S: 0, D: 0, total: 0 };
+          if (!cutMap[pName]) cutMap[pName] = { V: 0, S: 0, D: 0, total: 0, matchedKg: 0 };
           cutMap[pName].V += pObj.V || 0;
           cutMap[pName].S += pObj.S || 0;
           cutMap[pName].D += pObj.D || 0;
           cutMap[pName].total += pObj.total || 0;
+          fdsDayTotalKg += isSingleDay ? (pObj[state.selectedDay] || 0) : (pObj.total || 0);
         });
+
+        const canMatchPersonas = dayPers > 0 && fdsDayTotalKg > 0 && (!isSingleDay || fds.hasDailyBreakdown);
+        if (canMatchPersonas) {
+          matchedPersonas += dayPers;
+          Object.entries(fds.proteins).forEach(([pName, pObj]) => {
+            cutMap[pName].matchedKg += isSingleDay ? (pObj[state.selectedDay] || 0) : (pObj.total || 0);
+          });
+        }
       });
 
-      const grandTotal = Object.values(cutMap).reduce((acc, obj) => acc + (state.selectedDay === "ALL" ? obj.total : (obj[state.selectedDay] || 0)), 0);
+      const grandTotal = Object.values(cutMap).reduce((acc, obj) => acc + (isSingleDay ? (obj[state.selectedDay] || 0) : obj.total), 0);
       const searchTerm = document.getElementById("tableSearch").value.toLowerCase();
 
       let rows = Object.entries(cutMap).map(([name, obj]) => {
         const V = obj.V;
         const S = obj.S;
         const D = obj.D;
-        const total = state.selectedDay === "ALL" ? obj.total : (obj[state.selectedDay] || 0);
+        const total = isSingleDay ? (obj[state.selectedDay] || 0) : obj.total;
         const share = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
+        const gramsPerPers = matchedPersonas > 0 ? (obj.matchedKg * 1000) / matchedPersonas : null;
 
         let variation = null;
         if (currFdsObj && prevFdsObj) {
@@ -2973,7 +3089,7 @@
           }
         }
 
-        return { name, V, S, D, total, share, variation };
+        return { name, V, S, D, total, share, gramsPerPers, variation };
       }).filter(r => r.name.toLowerCase().includes(searchTerm));
 
       rows.sort((a, b) => {
@@ -3003,7 +3119,7 @@
         }
       }
 
-      return { rows, grandTotal, totalVarInfo, currFdsObj };
+      return { rows, grandTotal, totalVarInfo, currFdsObj, matchedPersonas };
     }
 
     function sortTable(col) {
@@ -3017,7 +3133,7 @@
     }
 
     function renderTable() {
-      const { rows, totalVarInfo, currFdsObj } = getTableRowsData();
+      const { rows, totalVarInfo, currFdsObj, matchedPersonas } = getTableRowsData();
       const tbody = document.getElementById("proteinTableBody");
       const tfoot = document.getElementById("proteinTableFoot");
       const summaryBar = document.getElementById("proteinTableVarSummary");
@@ -3042,6 +3158,7 @@
             <td class="py-3.5 px-4 text-right font-mono ${state.selectedDay === 'D' ? 'font-bold text-ember-500' : 'text-stone-600 dark:text-stone-300'}">${fmtKg(r.D, 3)}</td>
             <td class="py-3.5 px-4 text-right font-mono font-bold text-ember-600 dark:text-ember-400">${fmtKg(r.total, 3)}</td>
             <td class="py-3.5 px-4 text-right font-semibold text-stone-700 dark:text-stone-200">${r.share.toFixed(1)}%</td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold text-sky-600 dark:text-sky-400">${r.gramsPerPers !== null ? `${fmtKg(r.gramsPerPers, 1)} g` : "--"}</td>
             <td class="py-3.5 px-4 text-right font-semibold">${varHtml}</td>
           </tr>
         `;
@@ -3051,6 +3168,7 @@
       const sumS = rows.reduce((a, b) => a + b.S, 0);
       const sumD = rows.reduce((a, b) => a + b.D, 0);
       const sumTotal = rows.reduce((a, b) => a + b.total, 0);
+      const sumGrams = matchedPersonas > 0 ? rows.reduce((a, b) => a + (b.gramsPerPers || 0), 0) : null;
 
       let totalVarCellHtml = `<span class="text-stone-400">--</span>`;
       if (totalVarInfo) {
@@ -3081,6 +3199,14 @@
           <td class="py-3.5 px-4 text-right font-mono text-stone-700 dark:text-stone-200">${fmtKg(sumD, 3)}</td>
           <td class="py-3.5 px-4 text-right font-mono text-ember-600 dark:text-ember-400 text-base">${fmtKg(sumTotal, 3)} Kg</td>
           <td class="py-3.5 px-4 text-right text-stone-700 dark:text-stone-200">100.0%</td>
+          <td class="py-3.5 px-4 text-right">
+            ${sumGrams !== null
+              ? `<div class="inline-flex flex-col items-end">
+                   <span class="font-mono text-sky-600 dark:text-sky-400">${fmtKg(sumGrams, 1)} g</span>
+                   <span class="text-[10px] font-medium text-stone-500 dark:text-stone-400">${fmtInt(matchedPersonas)} pers.</span>
+                 </div>`
+              : `<span class="text-stone-400">--</span>`}
+          </td>
           <td class="py-3.5 px-4 text-right">${totalVarCellHtml}</td>
         </tr>
       `;
@@ -3128,9 +3254,10 @@
 
     function exportToCSV() {
       const { rows } = getTableRowsData();
-      let csv = "Proteina,Viernes_Kg,Sabado_Kg,Domingo_Kg,Total_Kg,Mix_Porcentaje\n";
+      let csv = "Proteina,Viernes_Kg,Sabado_Kg,Domingo_Kg,Total_Kg,Mix_Porcentaje,Gramos_Por_Persona\n";
       rows.forEach(r => {
-        csv += `"${r.name}",${r.V.toFixed(3)},${r.S.toFixed(3)},${r.D.toFixed(3)},${r.total.toFixed(3)},${r.share.toFixed(2)}%\n`;
+        const gVal = r.gramsPerPers !== null ? r.gramsPerPers.toFixed(1) : "";
+        csv += `"${r.name}",${r.V.toFixed(3)},${r.S.toFixed(3)},${r.D.toFixed(3)},${r.total.toFixed(3)},${r.share.toFixed(2)}%,${gVal}\n`;
       });
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
