@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.3)</title>
+  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.4)</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -107,7 +107,7 @@
                 </h1>
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   <i data-lucide="lock" class="w-3 h-3"></i>
-                  SOLO LECTURA v5.3
+                  SOLO LECTURA v5.4
                 </span>
               </div>
               <p class="text-xs text-stone-500 dark:text-stone-400">
@@ -299,19 +299,31 @@
           </div>
         </div>
 
+        <!-- KPI 3: Venta Día vs. Personas (mismo día) -->
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-ember-500/50 transition">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Mejor Día de Venta</p>
-              <h2 id="kpiBestDayName" class="font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-2">--</h2>
-            </div>
-            <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-500">
-              <i data-lucide="flame" class="w-5 h-5"></i>
+          <div class="flex items-start justify-between gap-2">
+            <p id="kpiBestDayLabel" class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 truncate">
+              Mejor Día • --
+            </p>
+            <div class="inline-flex rounded-lg p-0.5 bg-stone-100 dark:bg-charcoal-800 border border-stone-200 dark:border-charcoal-700 shrink-0" title="Alternar día (Viernes / Sábado / Domingo)">
+              <button type="button" data-kday="V" onclick="setKpiCardDay('V')" class="kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">V</button>
+              <button type="button" data-kday="S" onclick="setKpiCardDay('S')" class="kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">S</button>
+              <button type="button" data-kday="D" onclick="setKpiCardDay('D')" class="kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">D</button>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs">
-            <span id="kpiBestDayKg" class="font-semibold text-stone-700 dark:text-stone-300">0.00 Kg</span>
-            <span id="kpiBestDayShare" class="font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">0.0% peso semanal</span>
+          <div class="mt-2.5 flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-1.5 min-w-0">
+              <h2 id="kpiBestDayKg" class="font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white leading-none">0.00</h2>
+              <span class="text-xs font-bold text-ember-500">Kg</span>
+            </div>
+            <div class="flex items-baseline gap-1 shrink-0 pl-2.5 border-l border-stone-200 dark:border-charcoal-700">
+              <span id="kpiBestDayPersonas" class="font-display text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 leading-none">--</span>
+              <span class="text-xs font-bold text-sky-500">pers.</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between gap-2 text-xs">
+            <span id="kpiBestDayShare" class="font-semibold text-stone-600 dark:text-stone-300 truncate">0.0% del FDS</span>
+            <span id="kpiBestDayGrams" class="font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">-- g/pers</span>
           </div>
         </div>
 
@@ -338,7 +350,7 @@
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-sky-500/50 transition">
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Personas / Comensales</p>
+              <p id="kpiPersonasLabel" class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Personas / Comensales</p>
               <div class="mt-2 flex items-baseline gap-2">
                 <h2 id="kpiPersonasTotal" class="font-display text-3xl sm:text-4xl font-bold text-stone-900 dark:text-white">--</h2>
                 <span class="text-sm font-bold text-sky-500">Pers.</span>
@@ -772,7 +784,7 @@
 
   <!-- Footer (Solo Lectura — sin botones de edición ni enlaces a la hoja) -->
   <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 border-t border-stone-200/60 dark:border-charcoal-800 mt-8">
-    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.3)</p>
+    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.4)</p>
     <div class="flex items-center gap-3">
       <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -1153,23 +1165,23 @@
 
     const INITIAL_BURGER_FDS_KEYS = ["FDS 18.10", "FDS 25.10", "FDS 01.11", "FDS 08.11", "FDS 15.11"];
 
-    // Historial oficial de personas (Reporte semanal viernes a domingo: 04/09/2026 al 13/12/2026)
+    // Historial oficial de personas con Detalle Diario Vie/Sáb/Dom (04/09/2026 al 13/12/2026)
     const INITIAL_PERSONAS_DATA = [
-      { id: "FDS 06.09", startDate: "04/09/2026", endDate: "06/09/2026", reservas: 125, invitados: 458, walkinsGrupos:  5, walkinsPers: 35, total: 493, promDia: 164 },
-      { id: "FDS 13.09", startDate: "11/09/2026", endDate: "13/09/2026", reservas: 112, invitados: 427, walkinsGrupos:  5, walkinsPers: 26, total: 453, promDia: 151 },
-      { id: "FDS 20.09", startDate: "18/09/2026", endDate: "20/09/2026", reservas: 107, invitados: 437, walkinsGrupos:  4, walkinsPers:  8, total: 445, promDia: 148 },
-      { id: "FDS 27.09", startDate: "25/09/2026", endDate: "27/09/2026", reservas: 103, invitados: 402, walkinsGrupos:  6, walkinsPers: 14, total: 416, promDia: 139 },
-      { id: "FDS 04.10", startDate: "02/10/2026", endDate: "04/10/2026", reservas: 121, invitados: 468, walkinsGrupos:  6, walkinsPers: 24, total: 492, promDia: 164 },
-      { id: "FDS 11.10", startDate: "09/10/2026", endDate: "11/10/2026", reservas:  72, invitados: 304, walkinsGrupos:  5, walkinsPers: 14, total: 318, promDia: 106 },
-      { id: "FDS 18.10", startDate: "16/10/2026", endDate: "18/10/2026", reservas: 100, invitados: 388, walkinsGrupos:  8, walkinsPers: 24, total: 412, promDia: 137 },
-      { id: "FDS 25.10", startDate: "23/10/2026", endDate: "25/10/2026", reservas:  88, invitados: 324, walkinsGrupos:  8, walkinsPers: 17, total: 341, promDia: 114 },
-      { id: "FDS 01.11", startDate: "30/10/2026", endDate: "01/11/2026", reservas:  80, invitados: 282, walkinsGrupos: 11, walkinsPers: 35, total: 317, promDia: 106 },
-      { id: "FDS 08.11", startDate: "06/11/2026", endDate: "08/11/2026", reservas:  72, invitados: 264, walkinsGrupos: 11, walkinsPers: 44, total: 308, promDia: 103 },
-      { id: "FDS 15.11", startDate: "13/11/2026", endDate: "15/11/2026", reservas:  82, invitados: 332, walkinsGrupos:  8, walkinsPers: 22, total: 354, promDia: 118 },
-      { id: "FDS 22.11", startDate: "20/11/2026", endDate: "22/11/2026", reservas:  78, invitados: 312, walkinsGrupos: 14, walkinsPers: 37, total: 349, promDia: 116 },
-      { id: "FDS 29.11", startDate: "27/11/2026", endDate: "29/11/2026", reservas:  55, invitados: 178, walkinsGrupos:  7, walkinsPers: 16, total: 194, promDia:  65 },
-      { id: "FDS 06.12", startDate: "04/12/2026", endDate: "06/12/2026", reservas:  74, invitados: 287, walkinsGrupos: 13, walkinsPers: 42, total: 329, promDia: 110 },
-      { id: "FDS 13.12", startDate: "11/12/2026", endDate: "13/12/2026", reservas:  60, invitados: 248, walkinsGrupos: 13, walkinsPers: 33, total: 281, promDia:  94 }
+      { id: "FDS 06.09", startDate: "04/09/2026", endDate: "06/09/2026", reservas: 125, invitados: 458, walkinsGrupos:  5, walkinsPers: 35, total: 493, promDia: 164, V:  68, S: 169, D: 256 },
+      { id: "FDS 13.09", startDate: "11/09/2026", endDate: "13/09/2026", reservas: 112, invitados: 427, walkinsGrupos:  5, walkinsPers: 26, total: 453, promDia: 151, V:  68, S: 177, D: 208 },
+      { id: "FDS 20.09", startDate: "18/09/2026", endDate: "20/09/2026", reservas: 107, invitados: 437, walkinsGrupos:  4, walkinsPers:  8, total: 445, promDia: 148, V:  47, S: 178, D: 220 },
+      { id: "FDS 27.09", startDate: "25/09/2026", endDate: "27/09/2026", reservas: 103, invitados: 402, walkinsGrupos:  6, walkinsPers: 14, total: 416, promDia: 139, V:  61, S: 190, D: 165 },
+      { id: "FDS 04.10", startDate: "02/10/2026", endDate: "04/10/2026", reservas: 121, invitados: 468, walkinsGrupos:  6, walkinsPers: 24, total: 492, promDia: 164, V: 106, S: 177, D: 209 },
+      { id: "FDS 11.10", startDate: "09/10/2026", endDate: "11/10/2026", reservas:  72, invitados: 304, walkinsGrupos:  5, walkinsPers: 14, total: 318, promDia: 106, V:  48, S: 130, D: 140 },
+      { id: "FDS 18.10", startDate: "16/10/2026", endDate: "18/10/2026", reservas: 100, invitados: 388, walkinsGrupos:  8, walkinsPers: 24, total: 412, promDia: 137, V:  90, S: 123, D: 199 },
+      { id: "FDS 25.10", startDate: "23/10/2026", endDate: "25/10/2026", reservas:  88, invitados: 324, walkinsGrupos:  8, walkinsPers: 17, total: 341, promDia: 114, V:  61, S: 122, D: 158 },
+      { id: "FDS 01.11", startDate: "30/10/2026", endDate: "01/11/2026", reservas:  80, invitados: 282, walkinsGrupos: 11, walkinsPers: 35, total: 317, promDia: 106, V:  38, S: 167, D: 112 },
+      { id: "FDS 08.11", startDate: "06/11/2026", endDate: "08/11/2026", reservas:  72, invitados: 264, walkinsGrupos: 11, walkinsPers: 44, total: 308, promDia: 103, V:  39, S: 134, D: 135 },
+      { id: "FDS 15.11", startDate: "13/11/2026", endDate: "15/11/2026", reservas:  82, invitados: 332, walkinsGrupos:  8, walkinsPers: 22, total: 354, promDia: 118, V:  55, S: 101, D: 198 },
+      { id: "FDS 22.11", startDate: "20/11/2026", endDate: "22/11/2026", reservas:  78, invitados: 312, walkinsGrupos: 14, walkinsPers: 37, total: 349, promDia: 116, V:  52, S: 103, D: 194 },
+      { id: "FDS 29.11", startDate: "27/11/2026", endDate: "29/11/2026", reservas:  55, invitados: 178, walkinsGrupos:  7, walkinsPers: 16, total: 194, promDia:  65, V:  22, S:  92, D:  80 },
+      { id: "FDS 06.12", startDate: "04/12/2026", endDate: "06/12/2026", reservas:  74, invitados: 287, walkinsGrupos: 13, walkinsPers: 42, total: 329, promDia: 110, V: 102, S:  74, D: 153 },
+      { id: "FDS 13.12", startDate: "11/12/2026", endDate: "13/12/2026", reservas:  60, invitados: 248, walkinsGrupos: 13, walkinsPers: 33, total: 281, promDia:  94, V:  16, S:  87, D: 178 }
     ];
 
     /**
@@ -1189,6 +1201,7 @@
       rangeEnd: "",
       selectedProtein: "ALL",
       selectedDay: "ALL",
+      kpiCardDay: null,
       dayChartMode: "byCut",
       sortCol: "total",
       sortDir: "desc"
@@ -1306,9 +1319,9 @@
           const prot = normH.findIndex(h => h.includes("proteina") || h.includes("corte"));
           const prod = normH.findIndex(h => h.includes("producto") || h.includes("burger") || h.includes("sandwich") || h.includes("nombre"));
           const tipo = normH.findIndex(h => h.includes("tipo") || h.includes("linea") || h.includes("categoria"));
-          const v = normH.findIndex(h => h === "v" || h.startsWith("viernes") || h === "vie");
-          const s = normH.findIndex(h => h === "s" || h.startsWith("sabado") || h === "sab");
-          const d = normH.findIndex(h => h === "d" || h.startsWith("domingo") || h === "dom");
+          const v = normH.findIndex(h => h === "personasv" || h === "v" || h.startsWith("viernes") || h === "vie");
+          const s = normH.findIndex(h => h === "personass" || h === "s" || h.startsWith("sabado") || h === "sab");
+          const d = normH.findIndex(h => h === "personasd" || h === "d" || h.startsWith("domingo") || h === "dom");
 
           // Prioridad estricta para Total_Personas: evita confundir con Comensales_Walkin
           let tot = normH.findIndex(h => h.includes("totalpersonas") || h === "total" || h === "personas");
@@ -1372,7 +1385,7 @@
       if (mode === "personas") {
         return {
           headerRowIndex: 0,
-          col: { fds: 0, startDate: 1, endDate: 2, reservas: 3, invitados: 4, walkinsGrp: 5, walkinsPers: 6, tot: 7, promDia: 8, v: -1, s: -1, d: -1 }
+          col: { fds: 0, startDate: 1, endDate: 2, reservas: 3, invitados: 4, walkinsGrp: 5, walkinsPers: 6, tot: 7, promDia: 8, v: 9, s: 10, d: 11 }
         };
       }
 
@@ -1415,13 +1428,18 @@
         const walkinsGrupos = col.walkinsGrp >= 0 ? Math.round(parseSheetNum(cols[col.walkinsGrp])) : 0;
         const walkinsPers = col.walkinsPers >= 0 ? Math.round(parseSheetNum(cols[col.walkinsPers])) : 0;
         const rawTot = col.tot >= 0 ? Math.round(parseSheetNum(cols[col.tot])) : 0;
-        const sumVSD = (col.v >= 0 ? Math.round(parseSheetNum(cols[col.v])) : 0) +
-                       (col.s >= 0 ? Math.round(parseSheetNum(cols[col.s])) : 0) +
-                       (col.d >= 0 ? Math.round(parseSheetNum(cols[col.d])) : 0);
+        const persV = col.v >= 0 ? Math.round(parseSheetNum(cols[col.v])) : 0;
+        const persS = col.s >= 0 ? Math.round(parseSheetNum(cols[col.s])) : 0;
+        const persD = col.d >= 0 ? Math.round(parseSheetNum(cols[col.d])) : 0;
+        const sumVSD = persV + persS + persD;
 
         const sumInvWalk = invitados + walkinsPers;
         const total = rawTot > 0 ? rawTot : (sumInvWalk > 0 ? sumInvWalk : sumVSD);
         if (total <= 0) continue;
+
+        const idx = mergedList.findIndex(p => normKey(p.id) === normKey(fdsId));
+        const fallback = idx >= 0 ? mergedList[idx] : null;
+        const hasSheetDaily = sumVSD > 0;
 
         const rawProm = col.promDia >= 0 ? Math.round(parseSheetNum(cols[col.promDia])) : 0;
         const entry = {
@@ -1433,10 +1451,12 @@
           walkinsGrupos: walkinsGrupos,
           walkinsPers: walkinsPers,
           total: total,
-          promDia: rawProm > 0 ? rawProm : Math.round(total / 3)
+          promDia: rawProm > 0 ? rawProm : Math.round(total / 3),
+          V: hasSheetDaily ? persV : (fallback?.V || 0),
+          S: hasSheetDaily ? persS : (fallback?.S || 0),
+          D: hasSheetDaily ? persD : (fallback?.D || 0)
         };
 
-        const idx = mergedList.findIndex(p => normKey(p.id) === normKey(fdsId));
         if (idx >= 0) {
           mergedList[idx] = entry;
         } else {
@@ -2038,6 +2058,7 @@
 
     function setDayFilter(day) {
       state.selectedDay = day;
+      state.kpiCardDay = null;
       document.querySelectorAll(".day-btn").forEach(btn => {
         if (btn.dataset.day === day) {
           btn.className = "day-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-ember-500 text-white shadow-sm";
@@ -2046,6 +2067,29 @@
         }
       });
       applyFilters();
+    }
+
+    function setKpiCardDay(dayKey) {
+      state.kpiCardDay = state.kpiCardDay === dayKey ? null : dayKey;
+      updateKPIs();
+    }
+
+    function getExactDayDateLabel(fdsId, personasEntry, dayKey) {
+      const offsetFromSun = dayKey === "V" ? -2 : (dayKey === "S" ? -1 : 0);
+      if (personasEntry?.endDate) {
+        const m = String(personasEntry.endDate).match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (m) {
+          const y = m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10);
+          const dt = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10) + offsetFromSun);
+          return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        }
+      }
+      const mf = String(fdsId || "").match(/(\d{1,2})\.(\d{1,2})/);
+      if (mf) {
+        const dt = new Date(new Date().getFullYear(), parseInt(mf[2], 10) - 1, parseInt(mf[1], 10) + offsetFromSun);
+        return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      }
+      return "";
     }
 
     function switchMainView(view) {
@@ -2101,6 +2145,7 @@
       state.rangeStart = "";
       state.rangeEnd = "";
       state.selectedProtein = "ALL";
+      state.kpiCardDay = null;
       document.getElementById("tableSearch").value = "";
       populateFilterDropdowns();
       setDayFilter("ALL");
@@ -2174,17 +2219,73 @@
       document.getElementById("kpiTopCutKg").textContent = `${fmtKg(topCut[1], 2)} Kg`;
       document.getElementById("kpiTopCutShare").textContent = `${topShare}% del mix`;
 
-      const dayArr = [
-        { name: "Viernes", val: dayTotals.V },
-        { name: "Sábado", val: dayTotals.S },
-        { name: "Domingo", val: dayTotals.D }
-      ].sort((a, b) => b.val - a.val);
-      const bestDay = dayArr[0];
-      const daysTotalSum = dayTotals.V + dayTotals.S + dayTotals.D;
-      const bestDayShare = daysTotalSum > 0 ? ((bestDay.val / daysTotalSum) * 100).toFixed(1) : "0.0";
-      document.getElementById("kpiBestDayName").textContent = bestDay.name;
-      document.getElementById("kpiBestDayKg").textContent = `${fmtKg(bestDay.val, 2)} Kg`;
-      document.getElementById("kpiBestDayShare").textContent = `${bestDayShare}% peso semanal`;
+      // KPI 3: Venta Día vs. Personas (mismo día) con selector rápido V | S | D
+      const fullDayKg = { V: 0, S: 0, D: 0 };
+      const dayNamesMap = { V: "Viernes", S: "Sábado", D: "Domingo" };
+      targetFdsList.forEach(fds => {
+        if (!fds.hasDailyBreakdown) return;
+        Object.entries(fds.proteins).forEach(([pName, pObj]) => {
+          if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
+            fullDayKg.V += pObj.V || 0;
+            fullDayKg.S += pObj.S || 0;
+            fullDayKg.D += pObj.D || 0;
+          }
+        });
+      });
+
+      const autoBestKey = ["V", "S", "D"].sort((a, b) => fullDayKg[b] - fullDayKg[a])[0];
+      const activeCardDay = state.kpiCardDay || (state.selectedDay !== "ALL" ? state.selectedDay : autoBestKey);
+      const isAutoBest = !state.kpiCardDay && state.selectedDay === "ALL";
+
+      document.querySelectorAll(".kpi-day-btn").forEach(btn => {
+        btn.className = btn.dataset.kday === activeCardDay
+          ? "kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold bg-ember-500 text-white shadow-sm"
+          : "kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white";
+      });
+
+      let cardDayPersonas = 0;
+      let matchedKgForDay = 0;
+      let matchedPersForDay = 0;
+      targetFdsList.forEach(fds => {
+        const pEntry = getPersonasForFds(fds.id);
+        const dayPers = pEntry ? (pEntry[activeCardDay] || 0) : 0;
+        cardDayPersonas += dayPers;
+
+        if (fds.hasDailyBreakdown && dayPers > 0) {
+          let fdsDayKg = 0;
+          Object.entries(fds.proteins).forEach(([pName, pObj]) => {
+            if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
+              fdsDayKg += pObj[activeCardDay] || 0;
+            }
+          });
+          if (fdsDayKg > 0) {
+            matchedKgForDay += fdsDayKg;
+            matchedPersForDay += dayPers;
+          }
+        }
+      });
+
+      const singleFds = targetFdsList.length === 1 ? targetFdsList[0] : null;
+      const singlePersEntry = singleFds ? getPersonasForFds(singleFds.id) : null;
+      const exactDateTxt = singleFds ? getExactDayDateLabel(singleFds.id, singlePersEntry, activeCardDay) : "";
+      const dayKgVal = fullDayKg[activeCardDay] || 0;
+      const allThreeDaysKg = fullDayKg.V + fullDayKg.S + fullDayKg.D;
+      const daySharePct = allThreeDaysKg > 0 ? ((dayKgVal / allThreeDaysKg) * 100).toFixed(1) : "0.0";
+
+      const labelPrefix = isAutoBest ? "Mejor Día" : "Venta Día";
+      document.getElementById("kpiBestDayLabel").textContent = exactDateTxt
+        ? `${labelPrefix} • ${dayNamesMap[activeCardDay]} (${exactDateTxt})`
+        : `${labelPrefix} • ${dayNamesMap[activeCardDay]}`;
+
+      const hasOnlyNoDaily = singleFds && !singleFds.hasDailyBreakdown;
+      document.getElementById("kpiBestDayKg").textContent = hasOnlyNoDaily ? "S/D" : fmtKg(dayKgVal, 2);
+      document.getElementById("kpiBestDayPersonas").textContent = cardDayPersonas > 0 ? fmtInt(cardDayPersonas) : "--";
+      document.getElementById("kpiBestDayShare").textContent = hasOnlyNoDaily
+        ? "Sin desglose diario Kg"
+        : `${daySharePct}% peso ${singleFds ? "del FDS" : "semanal"}`;
+      document.getElementById("kpiBestDayGrams").textContent = matchedPersForDay > 0
+        ? `${Math.round((matchedKgForDay * 1000) / matchedPersForDay)} g/pers`
+        : (cardDayPersonas > 0 ? "Solo afluencia" : "-- g/pers");
 
       const activeDaysCount = state.selectedDay === "ALL" ? (fdsCount * 3) : fdsCount;
       const dailyAvg = activeDaysCount > 0 ? totalKg / activeDaysCount : 0;
@@ -2210,45 +2311,57 @@
       });
       document.getElementById("kpiPeakFds").textContent = `Récord: ${maxFdsName} (${fmtKg(maxFdsKg, 0)} Kg)`;
 
-      // KPI 5: Personas / Comensales + Consumo promedio de proteína por persona (g/pers)
+      // KPI 5: Personas / Comensales (sincronizado también con Vie / Sáb / Dom)
       const activePersonas = getFilteredPersonasEntries();
-      const totalPersonas = activePersonas.reduce((acc, p) => acc + (p.total || 0), 0);
+      const isSingleDayFilter = state.selectedDay !== "ALL";
+      const getEntryPers = (p) => isSingleDayFilter ? (p[state.selectedDay] || 0) : (p.total || 0);
+
+      const totalPersonas = activePersonas.reduce((acc, p) => acc + getEntryPers(p), 0);
       const totalInvitados = activePersonas.reduce((acc, p) => acc + (p.invitados || 0), 0);
-      const fdsWithPersonas = activePersonas.length;
+      const totalAllWeekPers = activePersonas.reduce((acc, p) => acc + (p.total || 0), 0);
+      const fdsWithPersonas = activePersonas.filter(p => getEntryPers(p) > 0).length;
 
       let kgOnMatchedFds = 0;
       let matchedPersonasForGrams = 0;
       activePersonas.forEach(pEntry => {
+        const persVal = getEntryPers(pEntry);
         const fdsObj = fdsDataset.find(f => normKey(f.id) === normKey(pEntry.id));
-        if (fdsObj && pEntry.total > 0) {
+        if (fdsObj && persVal > 0 && (!isSingleDayFilter || fdsObj.hasDailyBreakdown)) {
           let fdsKg = 0;
           Object.entries(fdsObj.proteins).forEach(([pName, pObj]) => {
             if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
-              fdsKg += (pObj.total || 0);
+              fdsKg += isSingleDayFilter ? (pObj[state.selectedDay] || 0) : (pObj.total || 0);
             }
           });
           if (fdsKg > 0) {
             kgOnMatchedFds += fdsKg;
-            matchedPersonasForGrams += pEntry.total;
+            matchedPersonasForGrams += persVal;
           }
         }
       });
 
+      const elPersLabel = document.getElementById("kpiPersonasLabel");
       const elPersTotal = document.getElementById("kpiPersonasTotal");
       const elPersAvg = document.getElementById("kpiPersonasAvg");
       const elPersGrams = document.getElementById("kpiPersonasGrams");
 
+      if (elPersLabel) {
+        elPersLabel.textContent = isSingleDayFilter
+          ? `Personas • ${dayNamesMap[state.selectedDay]}`
+          : "Personas / Comensales";
+      }
+
       if (elPersTotal && elPersAvg && elPersGrams) {
         if (totalPersonas > 0) {
-          const avgPersPerFds = totalPersonas / fdsWithPersonas;
-          const resPct = ((totalInvitados / totalPersonas) * 100).toFixed(0);
+          const avgPersPerFds = totalPersonas / Math.max(1, fdsWithPersonas);
+          const resPct = totalAllWeekPers > 0 ? ((totalInvitados / totalAllWeekPers) * 100).toFixed(0) : "0";
           elPersTotal.textContent = fmtInt(totalPersonas);
-          elPersAvg.textContent = fdsWithPersonas > 1
-            ? `Prom: ${fmtInt(avgPersPerFds)}/FDS • ${resPct}% res.`
-            : `Vie–Dom • ${resPct}% reserva`;
+          elPersAvg.textContent = isSingleDayFilter
+            ? (fdsWithPersonas > 1 ? `Prom: ${fmtInt(avgPersPerFds)} / ${dayNamesMap[state.selectedDay]}` : `Total de ese ${dayNamesMap[state.selectedDay]}`)
+            : (fdsWithPersonas > 1 ? `Prom: ${fmtInt(avgPersPerFds)}/FDS • ${resPct}% res.` : `Vie–Dom • ${resPct}% reserva`);
           elPersGrams.textContent = matchedPersonasForGrams > 0
             ? `${Math.round((kgOnMatchedFds * 1000) / matchedPersonasForGrams)} g/pers`
-            : `${fmtInt(Math.round(totalPersonas / (fdsWithPersonas * 3)))} /día`;
+            : `${fmtInt(Math.round(totalPersonas / Math.max(1, isSingleDayFilter ? fdsWithPersonas : fdsWithPersonas * 3)))} /día`;
         } else {
           elPersTotal.textContent = "--";
           elPersAvg.textContent = "Sin registros aún";
