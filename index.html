@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.6)</title>
-  
+  <title>961 Smoke House | Analytics & Control de Ventas (Solo Lectura v5.7)</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <!-- Google Fonts: Inter & Oswald -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  
+
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
+    // Configuración de paleta corporativa y fuentes para 961 Smoke House
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -80,7 +81,7 @@
     }
   </style>
 </head>
-<body class="bg-stone-100 text-stone-900 dark:bg-charcoal-950 dark:text-stone-100 font-sans antialiased min-h-screen selection:bg-ember-500 selection:text-white">
+<body class="bg-stone-100 text-stone-900 dark:bg-charcoal-950 dark:text-stone-100 font-sans antialiased min-h-screen selection:bg-ember-500 selection:text-white overflow-x-hidden">
 
   <!-- Toast / Notificación flotante -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -89,7 +90,7 @@
   <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-charcoal-700/80 bg-white/90 dark:bg-charcoal-900/90 glass-card">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        
+
         <!-- Logo y Título -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3.5">
@@ -107,7 +108,7 @@
                 </h1>
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   <i data-lucide="lock" class="w-3 h-3"></i>
-                  SOLO LECTURA v5.6
+                  SOLO LECTURA v5.7
                 </span>
               </div>
               <p class="text-xs text-stone-500 dark:text-stone-400">
@@ -130,7 +131,7 @@
 
         <!-- Barra de Filtros Dinámicos -->
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          
+
           <!-- Filtro Fin de Semana -->
           <div class="flex-1 min-w-[165px] sm:flex-initial">
             <label for="filterFDS" class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1 ml-1">Fin de Semana</label>
@@ -254,7 +255,7 @@
         <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
           <span id="noteBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
             <i data-lucide="info" class="w-3.5 h-3.5"></i>
-            FDS 13.09 sin desglose diario (incluido en totales)
+            FDS 13.09 sin desglose diario Kg (incluido en totales)
           </span>
           <button onclick="resetFilters()" id="btnClearFilters" class="hidden text-ember-600 dark:text-ember-400 font-semibold hover:underline">
             Limpiar filtros
@@ -264,6 +265,7 @@
 
       <!-- 1. TARJETAS KPI SUPERIORES -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
+        <!-- KPI 1: Volumen Total Vendido -->
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-ember-500/50 transition">
           <div class="flex items-start justify-between">
             <div>
@@ -277,12 +279,13 @@
               <i data-lucide="scale" class="w-5 h-5"></i>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs">
-            <span id="kpiTotalSublabel" class="text-stone-500 dark:text-stone-400">Promedio por FDS</span>
-            <span id="kpiTotalBadge" class="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">--</span>
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs gap-2">
+            <span id="kpiTotalSublabel" class="text-stone-500 dark:text-stone-400 truncate">Promedio por FDS</span>
+            <span id="kpiTotalBadge" class="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">--</span>
           </div>
         </div>
 
+        <!-- KPI 2: Corte Líder -->
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-smoke-red/50 transition">
           <div class="flex items-start justify-between">
             <div class="min-w-0 pr-2">
@@ -293,13 +296,13 @@
               <i data-lucide="award" class="w-5 h-5"></i>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs">
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs gap-2">
             <span id="kpiTopCutKg" class="font-semibold text-stone-700 dark:text-stone-300">0.00 Kg</span>
-            <span id="kpiTopCutShare" class="font-bold px-2 py-0.5 rounded-lg bg-ember-500/15 text-ember-600 dark:text-ember-400">0.0% del mix</span>
+            <span id="kpiTopCutShare" class="font-bold px-2 py-0.5 rounded-lg bg-ember-500/15 text-ember-600 dark:text-ember-400 shrink-0">0.0% del mix</span>
           </div>
         </div>
 
-        <!-- KPI 3: Venta Día vs. Personas (mismo día) -->
+        <!-- KPI 3: Venta Día vs. Personas (mismo día) con selector rápido V | S | D -->
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-ember-500/50 transition">
           <div class="flex items-start justify-between gap-2">
             <p id="kpiBestDayLabel" class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 truncate">
@@ -327,6 +330,7 @@
           </div>
         </div>
 
+        <!-- KPI 4: Despacho Promedio Diario -->
         <div class="relative overflow-hidden rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-5 shadow-sm hover:border-ember-500/50 transition">
           <div class="flex items-start justify-between">
             <div>
@@ -340,8 +344,8 @@
               <i data-lucide="trending-up" class="w-5 h-5"></i>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs">
-            <span id="kpiDailyDaysCount" class="text-stone-500 dark:text-stone-400">Base: 0 días operativos</span>
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-xs gap-2">
+            <span id="kpiDailyDaysCount" class="text-stone-500 dark:text-stone-400 truncate">Base: 0 días operativos</span>
             <span id="kpiPeakFds" class="font-semibold text-stone-700 dark:text-stone-300 truncate max-w-[140px]">Récord: --</span>
           </div>
         </div>
@@ -378,12 +382,14 @@
               </h3>
               <p class="text-xs text-stone-500 dark:text-stone-400">Tendencia de volumen total vs. línea de promedio histórico • Haz clic en una barra para filtrar ese FDS</p>
             </div>
-            <div class="flex items-center gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-xs shrink-0">
               <span class="inline-flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
                 <span class="w-3 h-3 rounded-sm bg-ember-500"></span> FDS
               </span>
-              <span class="inline-flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
-                <span class="w-3 h-0.5 bg-smoke-red"></span> Promedio
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-smoke-red/10 border border-smoke-red/30 text-stone-700 dark:text-stone-200">
+                <span class="w-3.5 h-0 border-t-2 border-dashed border-smoke-red"></span>
+                <span>Promedio:</span>
+                <strong id="historyAvgLegendValue" class="font-mono font-bold text-smoke-red dark:text-red-400">-- Kg</strong>
               </span>
             </div>
           </div>
@@ -401,7 +407,7 @@
               </h3>
               <p id="chartDaysSubtitle" class="text-xs text-stone-500 dark:text-stone-400">Distribución de Kg por día para los Top 5 cortes</p>
             </div>
-            <div class="flex rounded-lg p-0.5 bg-stone-100 dark:bg-charcoal-800 border border-stone-200 dark:border-charcoal-700 text-[11px]">
+            <div class="flex rounded-lg p-0.5 bg-stone-100 dark:bg-charcoal-800 border border-stone-200 dark:border-charcoal-700 text-[11px] shrink-0">
               <button id="btnDayModeCut" onclick="setDayChartMode('byCut')" class="px-2 py-1 rounded-md font-semibold bg-ember-500 text-white">Por Corte</button>
               <button id="btnDayModeTotal" onclick="setDayChartMode('byTotal')" class="px-2 py-1 rounded-md font-medium text-stone-600 dark:text-stone-300">Total Día</button>
             </div>
@@ -553,6 +559,20 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Franja compacta: Cruce Diario (Venta Kg vs. Personas los 3 días lado a lado) -->
+        <div class="mt-4 pt-4 border-t border-stone-200/80 dark:border-charcoal-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-amber-500"></span>
+              Cruce Diario: Venta del Día (Kg) vs. Personas
+            </p>
+            <span id="personasDailyHint" class="text-[11px] text-stone-500 dark:text-stone-400">
+              Haz clic en Viernes, Sábado o Domingo para filtrar todo el dashboard
+            </span>
+          </div>
+          <div id="personasDailyCrossRow" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </div>
       </section>
 
@@ -787,7 +807,7 @@
 
   <!-- Footer (Solo Lectura — sin botones de edición ni enlaces a la hoja) -->
   <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 border-t border-stone-200/60 dark:border-charcoal-800 mt-8">
-    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.6)</p>
+    <p><strong>961 Smoke House</strong> • Sistema Interno de Inteligencia Operativa y Control de Ventas (Solo Lectura v5.7)</p>
     <div class="flex items-center gap-3">
       <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -802,8 +822,7 @@
     /**
      * =========================================================================
      * 0. CONEXIÓN SEGURA SOLO LECTURA (GOOGLE APPS SCRIPT WEB APP)
-     *    Pega aquí la URL /exec que te da Apps Script al publicar la Web App.
-     *    Tu Google Sheet queda 100% RESTRINGIDO (solo tú tienes acceso).
+     *    Google Sheet 100% RESTRINGIDO: el dashboard solo consume JSON/JSONP.
      * =========================================================================
      */
     const PRIVATE_API_URL = "https://script.google.com/macros/s/AKfycbwGaagBX1g3WraJtZCucQbpgJ-RslLa1uxwS-g8ilmXPV9qtmyuxTA8NzWDbcwuudXnwA/exec";
@@ -811,7 +830,7 @@
 
     /**
      * =========================================================================
-     * 1. BASE DE DATOS HISTÓRICA REAL DE 961 SMOKE HOUSE (11 FDS BASE)
+     * 1. BASE DE DATOS HISTÓRICA REAL DE 961 SMOKE HOUSE (11 FDS BASE + 15 FDS PERSONAS)
      *    Todos los FDS nuevos de tu Google Sheet se agregan automáticamente.
      * =========================================================================
      */
@@ -1220,6 +1239,7 @@
       burgersRanking: null
     };
 
+    // Normaliza texto para comparaciones insensibles a acentos, espacios y símbolos
     function normKey(str) {
       return String(str || "")
         .replace(/^\uFEFF/, "")
@@ -1229,6 +1249,15 @@
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]/g, "");
+    }
+
+    // Escapa caracteres HTML especiales para atributos data-* seguros
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     const PROTEIN_ALIASES = {
@@ -1303,8 +1332,16 @@
       return isNaN(num) ? 0 : num;
     }
 
+    /**
+     * Detecta dinámicamente la fila de encabezados y el mapa de columnas.
+     * En modo "personas", soporta de forma híbrida tanto:
+     *   - Personas_Viernes / Personas_Sabado / Personas_Domingo (automatizador v1.7)
+     *   - Personas_V / Personas_S / Personas_D / Pers_Vie / V / S / D
+     *   y evita confundir "Semana del (viernes)" / "Hasta (domingo)" con columnas diarias
+     *   ni "Comensales_Walkin" con "Total_Personas".
+     */
     function findHeaderRowAndMapFromRows(rows, mode) {
-      const maxScan = Math.min(rows.length, 12);
+      const maxScan = Math.min(rows.length, 15);
       for (let rowIdx = 0; rowIdx < maxScan; rowIdx++) {
         const cols = rows[rowIdx] || [];
         const normH = cols.map(h => normKey(h));
@@ -1316,15 +1353,43 @@
 
         if ((hasDayCols || (mode === "personas" && hasTotalCol)) && hasFdsOrName) {
           const fds = normH.findIndex(h => h.includes("fds"));
-          const startDate = normH.findIndex(h => h.includes("semanadel") || h === "desde");
-          const endDate = normH.findIndex(h => h.includes("hasta") || h.includes("domingo"));
+          const startDate = normH.findIndex(h =>
+            h.includes("semanadel") || h === "desde" || (h.includes("viernes") && !h.includes("personas") && !h.includes("pers"))
+          );
+          const endDate = normH.findIndex(h =>
+            h.includes("hasta") || (h.includes("domingo") && !h.includes("personas") && !h.includes("pers"))
+          );
           const range = normH.findIndex(h => h.includes("rango") || h.includes("fecha"));
           const prot = normH.findIndex(h => h.includes("proteina") || h.includes("corte"));
           const prod = normH.findIndex(h => h.includes("producto") || h.includes("burger") || h.includes("sandwich") || h.includes("nombre"));
           const tipo = normH.findIndex(h => h.includes("tipo") || h.includes("linea") || h.includes("categoria"));
-          const v = normH.findIndex(h => h === "personasv" || h === "v" || h.startsWith("viernes") || h === "vie");
-          const s = normH.findIndex(h => h === "personass" || h === "s" || h.startsWith("sabado") || h === "sab");
-          const d = normH.findIndex(h => h === "personasd" || h === "d" || h.startsWith("domingo") || h === "dom");
+
+          const v = normH.findIndex(h => h === "v" || h.startsWith("viernes") || h === "vie");
+          const s = normH.findIndex(h => h === "s" || h.startsWith("sabado") || h === "sab");
+          const d = normH.findIndex(h => h === "d" || h.startsWith("domingo") || h === "dom");
+
+          // Detección híbrida de columnas diarias exclusivas de la pestaña Personas
+          const vPers = normH.findIndex((h, idx) =>
+            idx !== startDate && idx !== endDate && (
+              h === "personasv" || h === "persv" ||
+              h.includes("personasviernes") || h.includes("personasvie") || h.includes("persvie") ||
+              h === "v" || h === "vie" || h === "viernes"
+            )
+          );
+          const sPers = normH.findIndex((h, idx) =>
+            idx !== startDate && idx !== endDate && (
+              h === "personass" || h === "perss" ||
+              h.includes("personassabado") || h.includes("personassab") || h.includes("perssab") ||
+              h === "s" || h === "sab" || h === "sabado"
+            )
+          );
+          const dPers = normH.findIndex((h, idx) =>
+            idx !== startDate && idx !== endDate && (
+              h === "personasd" || h === "persd" ||
+              h.includes("personasdomingo") || h.includes("personasdom") || h.includes("persdom") ||
+              h === "d" || h === "dom" || h === "domingo"
+            )
+          );
 
           // Prioridad estricta para Total_Personas: evita confundir con Comensales_Walkin
           let tot = normH.findIndex(h => h.includes("totalpersonas") || h === "total" || h === "personas");
@@ -1364,9 +1429,9 @@
                 walkinsPers: walkinsPers,
                 tot: tot,
                 promDia: promDia,
-                v: v,
-                s: s,
-                d: d
+                v: vPers,
+                s: sPers,
+                d: dPers
               }
             };
           } else {
@@ -1397,10 +1462,32 @@
         : { headerRowIndex: 0, col: { fds: 0, prod: 1, tipo: 2, v: 3, s: 4, d: 5 } };
     }
 
+    // Parsea fechas en formato DD/MM/YYYY o YYYY-MM-DD a { day, month, year }
+    function parseDateParts(val) {
+      const txt = String(val || "").trim();
+      const mIso = txt.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (mIso) {
+        return {
+          year: parseInt(mIso[1], 10),
+          month: parseInt(mIso[2], 10),
+          day: parseInt(mIso[3], 10)
+        };
+      }
+      const mDmy = txt.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (mDmy) {
+        return {
+          day: parseInt(mDmy[1], 10),
+          month: parseInt(mDmy[2], 10),
+          year: mDmy[3].length === 2 ? 2000 + parseInt(mDmy[3], 10) : parseInt(mDmy[3], 10)
+        };
+      }
+      return null;
+    }
+
     function deriveFdsIdFromDateStr(val) {
-      const m = String(val || "").trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-]\d{2,4}$/);
-      if (!m) return "";
-      return `FDS ${m[1].padStart(2, "0")}.${m[2].padStart(2, "0")}`;
+      const p = parseDateParts(val);
+      if (!p) return "";
+      return `FDS ${String(p.day).padStart(2, "0")}.${String(p.month).padStart(2, "0")}`;
     }
 
     function mergePersonasFromRows(rows) {
@@ -1447,8 +1534,8 @@
         const rawProm = col.promDia >= 0 ? Math.round(parseSheetNum(cols[col.promDia])) : 0;
         const entry = {
           id: fdsId,
-          startDate: startStr,
-          endDate: endStr,
+          startDate: startStr || (fallback?.startDate || ""),
+          endDate: endStr || (fallback?.endDate || ""),
           reservas: reservas,
           invitados: invitados > 0 ? invitados : (walkinsPers > 0 ? Math.max(0, total - walkinsPers) : total),
           walkinsGrupos: walkinsGrupos,
@@ -1477,19 +1564,22 @@
       return personasDataset.find(p => normKey(p.id) === k) || null;
     }
 
+    function hasDailyPersonasData(pEntry) {
+      return !!(pEntry && ((pEntry.V || 0) + (pEntry.S || 0) + (pEntry.D || 0)) > 0);
+    }
+
     function formatRangeFromDates(startStr, endStr) {
-      const p1 = String(startStr || "").match(/^(\d{1,2})[\/\-](\d{1,2})/);
-      const p2 = String(endStr || "").match(/^(\d{1,2})[\/\-](\d{1,2})/);
+      const p1 = parseDateParts(startStr);
+      const p2 = parseDateParts(endStr);
       if (p1 && p2) {
-        const d1 = parseInt(p1[1], 10);
-        const m1 = MONTH_NAMES_ES[p1[2].padStart(2, "0")] || p1[2];
-        const d2 = parseInt(p2[1], 10);
-        const m2 = MONTH_NAMES_ES[p2[2].padStart(2, "0")] || p2[2];
-        return m1 === m2 ? `${d1}-${d2} ${m2}` : `${d1} ${m1} - ${d2} ${m2}`;
+        const m1 = MONTH_NAMES_ES[String(p1.month).padStart(2, "0")] || String(p1.month);
+        const m2 = MONTH_NAMES_ES[String(p2.month).padStart(2, "0")] || String(p2.month);
+        return m1 === m2 ? `${p1.day}-${p2.day} ${m2}` : `${p1.day} ${m1} - ${p2.day} ${m2}`;
       }
       return "";
     }
 
+    // Catálogo unificado de FDS: incluye semanas de Proteínas, Solo Personas y Solo Burgers
     function getUnifiedFdsCatalog() {
       const list = [];
       const seen = new Set();
@@ -1565,6 +1655,64 @@
       return personasDataset.filter(p => allowedIds.has(normKey(p.id)));
     }
 
+    // Calcula el cruce diario exacto (Kg vendidos vs. Personas del mismo día) respetando filtros activos
+    function getDailyCrossStats(dayKey) {
+      const targetFdsList = getFilteredFdsList();
+      const activePersonas = getFilteredPersonasEntries();
+
+      let totalDayKg = 0;
+      let totalDayPersonas = 0;
+      let matchedKg = 0;
+      let matchedPersonas = 0;
+      let fdsWithDayPersonas = 0;
+      let fdsWithDayKg = 0;
+
+      // Acumular Kg solo en FDS que tengan desglose diario (evita distorsión con FDS 13.09)
+      targetFdsList.forEach(fds => {
+        if (!fds.hasDailyBreakdown) return;
+        fdsWithDayKg++;
+        Object.entries(fds.proteins).forEach(([pName, pObj]) => {
+          if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
+            totalDayKg += (pObj[dayKey] || 0);
+          }
+        });
+      });
+
+      // Acumular Personas del día y cruzar g/pers únicamente donde existan ambos datos
+      activePersonas.forEach(pEntry => {
+        if (!hasDailyPersonasData(pEntry)) return;
+        const persVal = Number(pEntry[dayKey]) || 0;
+        totalDayPersonas += persVal;
+        fdsWithDayPersonas++;
+
+        const fdsObj = targetFdsList.find(f => normKey(f.id) === normKey(pEntry.id));
+        if (fdsObj && fdsObj.hasDailyBreakdown && persVal > 0) {
+          let fdsDayKg = 0;
+          Object.entries(fdsObj.proteins).forEach(([pName, pObj]) => {
+            if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
+              fdsDayKg += (pObj[dayKey] || 0);
+            }
+          });
+          if (fdsDayKg > 0) {
+            matchedKg += fdsDayKg;
+            matchedPersonas += persVal;
+          }
+        }
+      });
+
+      const gramsPerPers = matchedPersonas > 0 ? Math.round((matchedKg * 1000) / matchedPersonas) : null;
+      return {
+        dayKey,
+        totalDayKg,
+        totalDayPersonas,
+        fdsWithDayKg,
+        fdsWithDayPersonas,
+        matchedKg,
+        matchedPersonas,
+        gramsPerPers
+      };
+    }
+
     function fetchPrivateApiJSONP(apiUrl) {
       return new Promise((resolve, reject) => {
         const cbName = "__cb961_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -1622,7 +1770,7 @@
           }
         }
       } catch (e) {
-        // Fallback automático a JSONP
+        // Fallback automático a JSONP si el navegador restringe CORS
       } finally {
         clearTimeout(timer);
       }
@@ -1852,11 +2000,12 @@
 
     function showToast(message, type = "success") {
       const container = document.getElementById("toastContainer");
+      if (!container) return;
       const toast = document.createElement("div");
       const colors = type === "error"
         ? "bg-smoke-red text-white border-red-400"
         : "bg-charcoal-900 dark:bg-charcoal-800 text-white border-ember-500";
-      
+
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
       toast.innerHTML = `
         <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-white' : 'bg-ember-400'}"></span>
@@ -2157,10 +2306,9 @@
     function getExactDayDateLabel(fdsId, personasEntry, dayKey) {
       const offsetFromSun = dayKey === "V" ? -2 : (dayKey === "S" ? -1 : 0);
       if (personasEntry?.endDate) {
-        const m = String(personasEntry.endDate).match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-        if (m) {
-          const y = m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10);
-          const dt = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10) + offsetFromSun);
+        const p = parseDateParts(personasEntry.endDate);
+        if (p) {
+          const dt = new Date(p.year, p.month - 1, p.day + offsetFromSun);
           return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
         }
       }
@@ -2252,14 +2400,14 @@
         D: "Solo Domingo"
       };
       const dayText = dayLabels[state.selectedDay] || `Día: ${state.selectedDay}`;
-      
+
       document.getElementById("contextText").innerHTML =
         `Mostrando acumulado de <strong>${fdsText}</strong> • <strong>${protText}</strong> • ${dayText}`;
 
       const hasNoDaily = filteredList.some(f => !f.hasDailyBreakdown);
       const noteBadge = document.getElementById("noteBadge");
       if (noteBadge) noteBadge.classList.toggle("hidden", !hasNoDaily);
-      
+
       const hasFilter = state.selectedFDS !== "ALL" || state.selectedProtein !== "ALL" || state.selectedDay !== "ALL";
       document.getElementById("btnClearFilters").classList.toggle("hidden", !hasFilter);
     }
@@ -2303,35 +2451,21 @@
       document.getElementById("kpiTopCutShare").textContent = `${topShare}% del mix`;
 
       // KPI 3: Venta Día vs. Personas (mismo día) con selector rápido V | S | D
-      const fullDayKg = { V: 0, S: 0, D: 0 };
-      const fullDayPers = { V: 0, S: 0, D: 0 };
       const dayNamesMap = { V: "Viernes", S: "Sábado", D: "Domingo" };
-      const activePersonasAll = getFilteredPersonasEntries();
+      const stV = getDailyCrossStats("V");
+      const stS = getDailyCrossStats("S");
+      const stD = getDailyCrossStats("D");
+      const dayStatsMap = { V: stV, S: stS, D: stD };
 
-      targetFdsList.forEach(fds => {
-        if (!fds.hasDailyBreakdown) return;
-        Object.entries(fds.proteins).forEach(([pName, pObj]) => {
-          if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
-            fullDayKg.V += pObj.V || 0;
-            fullDayKg.S += pObj.S || 0;
-            fullDayKg.D += pObj.D || 0;
-          }
-        });
-      });
+      const allThreeDaysKg = stV.totalDayKg + stS.totalDayKg + stD.totalDayKg;
+      const allThreeDaysPers = stV.totalDayPersonas + stS.totalDayPersonas + stD.totalDayPersonas;
 
-      activePersonasAll.forEach(pEntry => {
-        fullDayPers.V += pEntry.V || 0;
-        fullDayPers.S += pEntry.S || 0;
-        fullDayPers.D += pEntry.D || 0;
-      });
-
-      const allThreeDaysKg = fullDayKg.V + fullDayKg.S + fullDayKg.D;
-      const allThreeDaysPers = fullDayPers.V + fullDayPers.S + fullDayPers.D;
       const autoBestKey = allThreeDaysKg > 0
-        ? ["V", "S", "D"].sort((a, b) => fullDayKg[b] - fullDayKg[a])[0]
-        : ["V", "S", "D"].sort((a, b) => fullDayPers[b] - fullDayPers[a])[0];
+        ? ["V", "S", "D"].sort((a, b) => dayStatsMap[b].totalDayKg - dayStatsMap[a].totalDayKg)[0]
+        : ["V", "S", "D"].sort((a, b) => dayStatsMap[b].totalDayPersonas - dayStatsMap[a].totalDayPersonas)[0];
       const activeCardDay = state.kpiCardDay || (state.selectedDay !== "ALL" ? state.selectedDay : autoBestKey);
       const isAutoBest = !state.kpiCardDay && state.selectedDay === "ALL";
+      const activeDayStats = dayStatsMap[activeCardDay];
 
       document.querySelectorAll(".kpi-day-btn").forEach(btn => {
         btn.className = btn.dataset.kday === activeCardDay
@@ -2339,36 +2473,15 @@
           : "kpi-day-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white";
       });
 
-      const cardDayPersonas = fullDayPers[activeCardDay] || 0;
-      let matchedKgForDay = 0;
-      let matchedPersForDay = 0;
-      targetFdsList.forEach(fds => {
-        const pEntry = getPersonasForFds(fds.id);
-        const dayPers = pEntry ? (pEntry[activeCardDay] || 0) : 0;
-
-        if (fds.hasDailyBreakdown && dayPers > 0) {
-          let fdsDayKg = 0;
-          Object.entries(fds.proteins).forEach(([pName, pObj]) => {
-            if (state.selectedProtein === "ALL" || state.selectedProtein === pName) {
-              fdsDayKg += pObj[activeCardDay] || 0;
-            }
-          });
-          if (fdsDayKg > 0) {
-            matchedKgForDay += fdsDayKg;
-            matchedPersForDay += dayPers;
-          }
-        }
-      });
-
       const unifiedFiltered = getFilteredUnifiedFdsCatalog();
       const singleUnified = unifiedFiltered.length === 1 ? unifiedFiltered[0] : null;
       const singleFds = targetFdsList.length === 1 ? targetFdsList[0] : null;
       const singlePersEntry = singleUnified ? getPersonasForFds(singleUnified.id) : null;
       const exactDateTxt = singleUnified ? getExactDayDateLabel(singleUnified.id, singlePersEntry, activeCardDay) : "";
-      const dayKgVal = fullDayKg[activeCardDay] || 0;
+      const dayKgVal = activeDayStats.totalDayKg;
       const daySharePct = allThreeDaysKg > 0
         ? ((dayKgVal / allThreeDaysKg) * 100).toFixed(1)
-        : (allThreeDaysPers > 0 ? ((cardDayPersonas / allThreeDaysPers) * 100).toFixed(1) : "0.0");
+        : (allThreeDaysPers > 0 ? ((activeDayStats.totalDayPersonas / allThreeDaysPers) * 100).toFixed(1) : "0.0");
 
       const labelPrefix = isAutoBest ? "Mejor Día" : "Venta Día";
       document.getElementById("kpiBestDayLabel").textContent = exactDateTxt
@@ -2377,16 +2490,17 @@
 
       const hasOnlyNoDaily = singleFds && !singleFds.hasDailyBreakdown;
       document.getElementById("kpiBestDayKg").textContent = hasOnlyNoDaily ? "S/D" : fmtKg(dayKgVal, 2);
-      document.getElementById("kpiBestDayPersonas").textContent = cardDayPersonas > 0 ? fmtInt(cardDayPersonas) : "--";
+      document.getElementById("kpiBestDayPersonas").textContent = activeDayStats.fdsWithDayPersonas > 0 ? fmtInt(activeDayStats.totalDayPersonas) : "--";
       document.getElementById("kpiBestDayShare").textContent = hasOnlyNoDaily
         ? "Sin desglose diario Kg"
         : (allThreeDaysKg > 0
             ? `${daySharePct}% peso ${singleUnified ? "del FDS" : "semanal"}`
             : (allThreeDaysPers > 0 ? `${daySharePct}% afluencia FDS` : "Sin ventas Kg aún"));
-      document.getElementById("kpiBestDayGrams").textContent = matchedPersForDay > 0
-        ? `${Math.round((matchedKgForDay * 1000) / matchedPersForDay)} g/pers`
-        : (cardDayPersonas > 0 ? "Solo afluencia" : "-- g/pers");
+      document.getElementById("kpiBestDayGrams").textContent = activeDayStats.gramsPerPers !== null
+        ? `${fmtInt(activeDayStats.gramsPerPers)} g/pers`
+        : (activeDayStats.fdsWithDayPersonas > 0 ? "Solo afluencia" : "-- g/pers");
 
+      // KPI 4: Despacho Promedio Diario
       const activeDaysCount = state.selectedDay === "ALL" ? (fdsCount * 3) : fdsCount;
       const dailyAvg = activeDaysCount > 0 ? totalKg / activeDaysCount : 0;
       document.getElementById("kpiDailyAvg").textContent = fmtKg(dailyAvg, 2);
@@ -2414,12 +2528,12 @@
       // KPI 5: Personas / Comensales (sincronizado también con Vie / Sáb / Dom)
       const activePersonas = getFilteredPersonasEntries();
       const isSingleDayFilter = state.selectedDay !== "ALL";
-      const getEntryPers = (p) => isSingleDayFilter ? (p[state.selectedDay] || 0) : (p.total || 0);
+      const getEntryPers = (p) => isSingleDayFilter ? (hasDailyPersonasData(p) ? (p[state.selectedDay] || 0) : 0) : (p.total || 0);
 
       const totalPersonas = activePersonas.reduce((acc, p) => acc + getEntryPers(p), 0);
       const totalInvitados = activePersonas.reduce((acc, p) => acc + (p.invitados || 0), 0);
       const totalAllWeekPers = activePersonas.reduce((acc, p) => acc + (p.total || 0), 0);
-      const fdsWithPersonas = activePersonas.filter(p => getEntryPers(p) > 0).length;
+      const fdsWithPersonas = activePersonas.filter(p => isSingleDayFilter ? hasDailyPersonasData(p) : (p.total || 0) > 0).length;
 
       let kgOnMatchedFds = 0;
       let matchedPersonasForGrams = 0;
@@ -2452,7 +2566,7 @@
       }
 
       if (elPersTotal && elPersAvg && elPersGrams) {
-        if (totalPersonas > 0) {
+        if (fdsWithPersonas > 0 && totalPersonas > 0) {
           const avgPersPerFds = totalPersonas / Math.max(1, fdsWithPersonas);
           const resPct = totalAllWeekPers > 0 ? ((totalInvitados / totalAllWeekPers) * 100).toFixed(0) : "0";
           elPersTotal.textContent = fmtInt(totalPersonas);
@@ -2472,7 +2586,7 @@
 
     /**
      * =========================================================================
-     * 5. CONFIGURACIÓN DE GRÁFICOS (CHART.JS)
+     * 5. CONFIGURACIÓN DE GRÁFICOS (CHART.JS) + ETIQUETA DE PROMEDIO
      * =========================================================================
      */
     function getChartColors() {
@@ -2481,9 +2595,80 @@
         text: isDark ? "#A8A29E" : "#78716C",
         textStrong: isDark ? "#F5F5F4" : "#1C1917",
         grid: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)",
-        cardBg: isDark ? "#18181C" : "#FFFFFF"
+        avgLine: isDark ? "#EF4444" : "#991B1B"
       };
     }
+
+    // Plugin que dibuja una píldora legible con el valor numérico exacto sobre la línea de promedio
+    const avgLineLabelPlugin = {
+      id: "avgLineLabelPlugin",
+      afterDatasetsDraw(chart) {
+        try {
+          if (!chart || chart.canvas?.id !== "chartHistory") return;
+          const meta = chart.getDatasetMeta(1);
+          if (!meta || meta.hidden || !meta.data || !meta.data.length) return;
+
+          const avgDataset = chart.data.datasets[1];
+          const avgValue = avgDataset && Array.isArray(avgDataset.data) ? Number(avgDataset.data[0]) : NaN;
+          if (!isFinite(avgValue) || avgValue <= 0) return;
+
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return;
+
+          const lineY = meta.data[0].y;
+          const labelText = `Prom: ${fmtKg(avgValue, 1)} Kg`;
+
+          ctx.save();
+          ctx.font = "700 11px Inter, sans-serif";
+          const padX = 8;
+          const boxH = 21;
+          const boxW = ctx.measureText(labelText).width + padX * 2;
+
+          // Ancla la etiqueta al borde derecho de la línea punteada sin recortarse
+          const boxX = Math.max(chartArea.left + 4, chartArea.right - boxW - 4);
+          let boxY = lineY - boxH - 6;
+          if (boxY < chartArea.top + 2) boxY = lineY + 6;
+          if (boxY + boxH > chartArea.bottom - 2) {
+            boxY = Math.max(chartArea.top + 2, chartArea.bottom - boxH - 2);
+          }
+
+          const isDark = document.documentElement.classList.contains("dark");
+          const r = 6;
+
+          ctx.beginPath();
+          ctx.moveTo(boxX + r, boxY);
+          ctx.lineTo(boxX + boxW - r, boxY);
+          ctx.quadraticCurveTo(boxX + boxW, boxY, boxX + boxW, boxY + r);
+          ctx.lineTo(boxX + boxW, boxY + boxH - r);
+          ctx.quadraticCurveTo(boxX + boxW, boxY + boxH, boxX + boxW - r, boxY + boxH);
+          ctx.lineTo(boxX + r, boxY + boxH);
+          ctx.quadraticCurveTo(boxX, boxY + boxH, boxX, boxY + boxH - r);
+          ctx.lineTo(boxX, boxY + r);
+          ctx.quadraticCurveTo(boxX, boxY, boxX + r, boxY);
+          ctx.closePath();
+
+          ctx.fillStyle = isDark ? "rgba(185, 28, 28, 0.95)" : "rgba(153, 27, 27, 0.95)";
+          ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 2;
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = isDark ? "rgba(252, 165, 165, 0.55)" : "rgba(127, 29, 29, 0.9)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+          ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+          ctx.restore();
+        } catch (err) {
+          console.warn("Error dibujando etiqueta de promedio:", err);
+        }
+      }
+    };
 
     function renderHistoryChart() {
       const colors = getChartColors();
@@ -2499,11 +2684,20 @@
             sum += (state.selectedDay === "ALL" && !f.hasDailyBreakdown) ? (pObj.total || 0) : (v + s + d);
           }
         });
-        return sum;
+        return Number(sum.toFixed(3));
       });
 
-      const avgVal = dataKg.reduce((a, b) => a + b, 0) / (dataKg.length || 1);
-      const avgLine = dataKg.map(() => avgVal);
+      const validValues = dataKg.filter(v => v > 0);
+      const avgVal = validValues.length > 0
+        ? validValues.reduce((a, b) => a + b, 0) / validValues.length
+        : 0;
+      const avgLine = dataKg.map(() => Number(avgVal.toFixed(3)));
+
+      // Actualiza el badge exacto del promedio en la leyenda superior del gráfico
+      const legendAvgEl = document.getElementById("historyAvgLegendValue");
+      if (legendAvgEl) {
+        legendAvgEl.textContent = avgVal > 0 ? `${fmtKg(avgVal, 2)} Kg` : "-- Kg";
+      }
 
       const ctx = document.getElementById("chartHistory").getContext("2d");
       if (charts.history) charts.history.destroy();
@@ -2517,19 +2711,24 @@
               type: "bar",
               label: "Volumen FDS (Kg)",
               data: dataKg,
-              backgroundColor: labels.map(id => id === state.selectedFDS ? "#D97706" : "rgba(217, 119, 6, 0.8)"),
+              backgroundColor: labels.map(id => normKey(id) === normKey(state.selectedFDS) ? "#F59E0B" : "rgba(217, 119, 6, 0.8)"),
               borderRadius: 6,
-              barThickness: 22
+              maxBarThickness: 28,
+              order: 2
             },
             {
               type: "line",
               label: "Promedio FDS",
               data: avgLine,
-              borderColor: "#991B1B",
-              borderWidth: 2,
-              borderDash: [4, 4],
+              borderColor: colors.avgLine,
+              backgroundColor: colors.avgLine,
+              borderWidth: 2.2,
+              borderDash: [6, 4],
               pointRadius: 0,
-              fill: false
+              pointHoverRadius: 4,
+              pointHitRadius: 10,
+              fill: false,
+              order: 1
             }
           ]
         },
@@ -2540,22 +2739,43 @@
             legend: { display: false },
             tooltip: {
               backgroundColor: "#18181C",
+              mode: "index",
+              intersect: false,
               titleFont: { size: 12, weight: "bold" },
               bodyFont: { size: 11 },
               callbacks: {
-                label: (ctx) => ` ${ctx.dataset.label}: ${fmtKg(ctx.parsed.y, 2)} Kg`
+                label: (c) => {
+                  const val = Number(c.parsed.y || 0);
+                  if (c.datasetIndex === 0 && avgVal > 0) {
+                    const diffPct = ((val - avgVal) / avgVal) * 100;
+                    const sign = diffPct >= 0 ? "+" : "";
+                    return ` ${c.dataset.label}: ${fmtKg(val, 2)} Kg (${sign}${diffPct.toFixed(1)}% vs prom.)`;
+                  }
+                  return ` ${c.dataset.label}: ${fmtKg(val, 2)} Kg`;
+                }
               }
             }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: colors.text, font: { size: 11, weight: "600" } } },
-            y: { beginAtZero: true, grid: { color: colors.grid }, ticks: { color: colors.text } }
+            x: {
+              grid: { display: false },
+              ticks: { color: colors.text, font: { size: 11, weight: "600" } }
+            },
+            y: {
+              beginAtZero: true,
+              grace: "14%",
+              grid: { color: colors.grid },
+              ticks: {
+                color: colors.text,
+                callback: (val) => `${Number(val).toFixed(val > 0 && val < 10 ? 1 : 0)} Kg`
+              }
+            }
           },
           onClick: (e, elements) => {
             if (elements.length > 0) {
               const idx = elements[0].index;
               const fdsId = labels[idx];
-              if (fdsId === state.selectedFDS) {
+              if (normKey(fdsId) === normKey(state.selectedFDS)) {
                 state.selectedFDS = "ALL";
                 state.rangeStart = "";
                 state.rangeEnd = "";
@@ -2568,7 +2788,8 @@
               applyFilters();
             }
           }
-        }
+        },
+        plugins: [avgLineLabelPlugin]
       });
     }
 
@@ -2703,7 +2924,7 @@
             data: sorted.map(i => i[1]),
             backgroundColor: ["#D97706", "#B45309", "#991B1B", "#F59E0B", "#B45309", "#78716C", "#57534E", "#292524"],
             borderRadius: 5,
-            barThickness: 18
+            maxBarThickness: 20
           }]
         },
         options: {
@@ -2824,6 +3045,7 @@
         if (elGrams) elGrams.textContent = "-- g";
         if (elDaily) elDaily.textContent = "--";
         if (elPeak) elPeak.textContent = "--";
+        renderDailyCrossRow();
         return;
       }
 
@@ -2840,7 +3062,7 @@
               stack: "personas",
               backgroundColor: labels.map(id => normKey(id) === normKey(state.selectedFDS) ? "#0284C7" : "rgba(14, 165, 233, 0.85)"),
               borderRadius: { bottomLeft: 4, bottomRight: 4 },
-              barThickness: 22
+              maxBarThickness: 24
             },
             {
               type: "bar",
@@ -2850,7 +3072,7 @@
               stack: "personas",
               backgroundColor: labels.map(id => normKey(id) === normKey(state.selectedFDS) ? "#7C3AED" : "rgba(139, 92, 246, 0.85)"),
               borderRadius: { topLeft: 5, topRight: 5 },
-              barThickness: 22
+              maxBarThickness: 24
             },
             {
               type: "line",
@@ -3020,11 +3242,85 @@
         }
         elVar.innerHTML = varHtml;
       }
+
+      // Renderizar franja inferior de 3 días (Cruce Diario)
+      renderDailyCrossRow();
+    }
+
+    function toggleDayFromCrossCard(dayKey) {
+      setDayFilter(state.selectedDay === dayKey ? "ALL" : dayKey);
+    }
+
+    // Franja compacta de 3 mini-tarjetas clicables: Viernes | Sábado | Domingo (Kg vs. Personas + g/p)
+    function renderDailyCrossRow() {
+      const container = document.getElementById("personasDailyCrossRow");
+      const hintEl = document.getElementById("personasDailyHint");
+      if (!container) return;
+
+      const unifiedFiltered = getFilteredUnifiedFdsCatalog();
+      const singleUnified = unifiedFiltered.length === 1 ? unifiedFiltered[0] : null;
+      const singlePersEntry = singleUnified ? getPersonasForFds(singleUnified.id) : null;
+      const targetFdsList = getFilteredFdsList();
+      const hasOnlyNoDailyKg = targetFdsList.length === 1 && !targetFdsList[0].hasDailyBreakdown;
+
+      const daysMeta = [
+        { key: "V", label: "Viernes", dot: "bg-amber-400" },
+        { key: "S", label: "Sábado",  dot: "bg-ember-500" },
+        { key: "D", label: "Domingo", dot: "bg-smoke-red" }
+      ];
+
+      let anyDailyPersonas = false;
+      const cardsHtml = daysMeta.map(dm => {
+        const st = getDailyCrossStats(dm.key);
+        if (st.fdsWithDayPersonas > 0) anyDailyPersonas = true;
+        const isActive = state.selectedDay === dm.key;
+        const activeCls = isActive
+          ? "border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40"
+          : "border-stone-200 dark:border-charcoal-800 bg-stone-50/80 dark:bg-charcoal-900/60 hover:border-ember-500/60";
+
+        const exactDate = singleUnified ? getExactDayDateLabel(singleUnified.id, singlePersEntry, dm.key) : "";
+        const titleTxt = exactDate ? `${dm.label} (${exactDate})` : dm.label;
+
+        const kgHtml = hasOnlyNoDailyKg
+          ? `<span class="text-xs font-semibold text-stone-400">S/D Kg</span>`
+          : `<span class="font-display text-lg font-bold text-stone-900 dark:text-white">${fmtKg(st.totalDayKg, 2)}</span> <span class="text-[11px] font-bold text-ember-500">Kg</span>`;
+
+        const persHtml = st.fdsWithDayPersonas > 0
+          ? `<span class="font-display text-lg font-bold text-sky-600 dark:text-sky-400">${fmtInt(st.totalDayPersonas)}</span> <span class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">pers.</span>`
+          : `<span class="text-xs font-semibold text-stone-400">-- pers.</span>`;
+
+        const gramsBadge = st.gramsPerPers !== null
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">${fmtInt(st.gramsPerPers)} g/p</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-stone-200/70 dark:bg-charcoal-800 text-stone-400">-- g/p</span>`;
+
+        return `
+          <button type="button" onclick="toggleDayFromCrossCard('${dm.key}')" class="w-full text-left rounded-xl border px-3.5 py-2.5 transition ${activeCls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-stone-700 dark:text-stone-200 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${dm.dot}"></span>
+                ${titleTxt}
+              </span>
+              ${gramsBadge}
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-2">
+              <div>${kgHtml}</div>
+              <div class="text-right">${persHtml}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.innerHTML = cardsHtml;
+      if (hintEl) {
+        hintEl.textContent = anyDailyPersonas
+          ? "Haz clic en Viernes, Sábado o Domingo para filtrar todo el dashboard"
+          : "Importa 'Detalle Diario' con el Botón 5 en Google Sheets para ver personas por día";
+      }
     }
 
     /**
      * =========================================================================
-     * 6. TABLA DETALLADA DE PROTEÍNAS
+     * 6. TABLA DETALLADA DE PROTEÍNAS (CON COLUMNA g/pers Y CSV COMPLETO)
      * =========================================================================
      */
     function calcFdsAllDaysTotal(fdsObj) {
@@ -3048,7 +3344,9 @@
 
       targetFdsList.forEach(fds => {
         const pEntry = getPersonasForFds(fds.id);
-        const dayPers = pEntry ? (isSingleDay ? (pEntry[state.selectedDay] || 0) : (pEntry.total || 0)) : 0;
+        const dayPers = pEntry
+          ? (isSingleDay ? (hasDailyPersonasData(pEntry) ? (pEntry[state.selectedDay] || 0) : 0) : (pEntry.total || 0))
+          : 0;
         let fdsDayTotalKg = 0;
 
         Object.entries(fds.proteins).forEach(([pName, pObj]) => {
@@ -3070,7 +3368,7 @@
       });
 
       const grandTotal = Object.values(cutMap).reduce((acc, obj) => acc + (isSingleDay ? (obj[state.selectedDay] || 0) : obj.total), 0);
-      const searchTerm = document.getElementById("tableSearch").value.toLowerCase();
+      const searchTerm = (document.getElementById("tableSearch")?.value || "").toLowerCase();
 
       let rows = Object.entries(cutMap).map(([name, obj]) => {
         const V = obj.V;
@@ -3137,6 +3435,7 @@
       const tbody = document.getElementById("proteinTableBody");
       const tfoot = document.getElementById("proteinTableFoot");
       const summaryBar = document.getElementById("proteinTableVarSummary");
+      if (!tbody || !tfoot) return;
 
       tbody.innerHTML = rows.map((r, idx) => {
         const isSelected = state.selectedProtein === r.name;
@@ -3147,8 +3446,9 @@
           const colorCls = r.variation >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-smoke-red";
           varHtml = `<span class="${colorCls}">${sign}${r.variation.toFixed(1)}%</span>`;
         }
+        const safeName = escapeAttr(r.name);
         return `
-          <tr onclick="toggleProteinFromTable('${r.name}')" class="${rowBg} hover:bg-ember-500/10 cursor-pointer transition">
+          <tr data-prot="${safeName}" onclick="toggleProteinFromTable(this.dataset.prot)" class="${rowBg} hover:bg-ember-500/10 cursor-pointer transition">
             <td class="py-3.5 px-4 font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-ember-500 animate-ping' : 'bg-stone-300 dark:bg-charcoal-700'}"></span>
               <span>${r.name}</span>
@@ -3253,21 +3553,26 @@
     }
 
     function exportToCSV() {
-      const { rows } = getTableRowsData();
-      let csv = "Proteina,Viernes_Kg,Sabado_Kg,Domingo_Kg,Total_Kg,Mix_Porcentaje,Gramos_Por_Persona\n";
-      rows.forEach(r => {
-        const gVal = r.gramsPerPers !== null ? r.gramsPerPers.toFixed(1) : "";
-        csv += `"${r.name}",${r.V.toFixed(3)},${r.S.toFixed(3)},${r.D.toFixed(3)},${r.total.toFixed(3)},${r.share.toFixed(2)}%,${gVal}\n`;
-      });
+      try {
+        const { rows } = getTableRowsData();
+        let csv = "Proteina,Viernes_Kg,Sabado_Kg,Domingo_Kg,Total_Kg,Mix_Porcentaje,Gramos_Por_Persona\n";
+        rows.forEach(r => {
+          const gVal = r.gramsPerPers !== null ? r.gramsPerPers.toFixed(1) : "";
+          csv += `"${r.name}",${r.V.toFixed(3)},${r.S.toFixed(3)},${r.D.toFixed(3)},${r.total.toFixed(3)},${r.share.toFixed(2)}%,${gVal}\n`;
+        });
 
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `961_SmokeHouse_Reporte_${getSelectedPeriodLabel(true)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Reporte CSV descargado correctamente");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `961_SmokeHouse_Reporte_${getSelectedPeriodLabel(true)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Reporte CSV descargado correctamente");
+      } catch (err) {
+        console.warn("Error exportando CSV de proteínas:", err);
+        showToast("No se pudo generar el CSV en este momento", "error");
+      }
     }
 
     /**
@@ -3280,7 +3585,8 @@
       let activeFdsKeys = burgerFdsKeys;
 
       if (state.selectedFDS === "RANGE" && state.rangeStart && state.rangeEnd) {
-        const rangeIds = new Set(getFilteredFdsList().map(f => normKey(f.id)));
+        // Usa el catálogo unificado para no omitir semanas "Solo Burgers" en un rango
+        const rangeIds = new Set(getFilteredUnifiedFdsCatalog().map(f => normKey(f.id)));
         activeFdsKeys = burgerFdsKeys.filter(k => rangeIds.has(normKey(k)));
       } else if (state.selectedFDS !== "ALL") {
         activeFdsKeys = burgerFdsKeys.filter(k => normKey(k) === normKey(state.selectedFDS));
@@ -3409,7 +3715,7 @@
             data: sortedByQty.map(i => i.total),
             backgroundColor: sortedByQty.map(i => i.type === "BURGER" ? "#D97706" : "#DC2626"),
             borderRadius: 5,
-            barThickness: 18
+            maxBarThickness: 20
           }]
         },
         options: {
@@ -3470,21 +3776,26 @@
     }
 
     function exportBurgersCSV() {
-      const { items } = getFilteredBurgersStats();
-      const totalUnits = items.reduce((acc, i) => acc + i.total, 0);
-      let csv = "Producto,Linea,Viernes_Unds,Sabado_Unds,Domingo_Unds,Total_Unds,Mix_Porcentaje\n";
-      items.sort((a, b) => b.total - a.total).forEach(r => {
-        const share = totalUnits > 0 ? ((r.total / totalUnits) * 100).toFixed(2) : "0.00";
-        csv += `"${r.name}",${r.type},${r.V},${r.S},${r.D},${r.total},${share}%\n`;
-      });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `961_SmokeHouse_Burgers_Sandwiches_${getSelectedPeriodLabel(true)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Reporte CSV de Burgers & Sándwiches descargado");
+      try {
+        const { items } = getFilteredBurgersStats();
+        const totalUnits = items.reduce((acc, i) => acc + i.total, 0);
+        let csv = "Producto,Linea,Viernes_Unds,Sabado_Unds,Domingo_Unds,Total_Unds,Mix_Porcentaje\n";
+        items.sort((a, b) => b.total - a.total).forEach(r => {
+          const share = totalUnits > 0 ? ((r.total / totalUnits) * 100).toFixed(2) : "0.00";
+          csv += `"${r.name}",${r.type},${r.V},${r.S},${r.D},${r.total},${share}%\n`;
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `961_SmokeHouse_Burgers_Sandwiches_${getSelectedPeriodLabel(true)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Reporte CSV de Burgers & Sándwiches descargado");
+      } catch (err) {
+        console.warn("Error exportando CSV de burgers:", err);
+        showToast("No se pudo exportar el CSV de Burgers", "error");
+      }
     }
 
     /**
