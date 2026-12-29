@@ -200,9 +200,9 @@
             <i data-lucide="shopping-cart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </div>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-[11px]">
-          <span id="kpiBuyCount" class="text-stone-500 dark:text-stone-400">0 cortes por pedir</span>
-          <span id="kpiUrgentCount" class="font-bold text-smoke-red">0 críticos</span>
+        <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-[11px] gap-1">
+          <span id="kpiBuyCount" class="text-stone-500 dark:text-stone-400 truncate">0 cortes • A pedir al proveedor</span>
+          <span id="kpiUrgentCount" class="font-bold text-smoke-red shrink-0">0 críticos</span>
         </div>
       </div>
 
@@ -246,11 +246,11 @@
         </div>
       </div>
 
-      <!-- KPI 4: Crudo Requerido -->
+      <!-- KPI 4: Crudo Total (Sin Cava) -->
       <div class="rounded-2xl bg-white dark:bg-charcoal-850 border border-stone-200 dark:border-charcoal-700/80 p-4 sm:p-5 shadow-sm hover:border-sky-500/50 transition">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Crudo Requerido</p>
+            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Crudo Total (Sin Cava)</p>
             <div class="mt-1.5 flex items-baseline gap-1.5">
               <h2 id="kpiRawRequired" class="font-display text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">0.00</h2>
               <span class="unit-label text-xs sm:text-sm font-bold text-sky-500">Kg</span>
@@ -261,7 +261,7 @@
           </div>
         </div>
         <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-charcoal-800 flex items-center justify-between text-[11px] gap-1">
-          <span id="kpiAvgYield" class="text-stone-500 dark:text-stone-400 truncate">Rend. efec: 100%</span>
+          <span id="kpiAvgYield" class="text-stone-500 dark:text-stone-400 truncate">Antes de descontar cava</span>
           <span id="kpiCoveredCount" class="font-semibold text-sky-600 dark:text-sky-400 shrink-0">0/0 cubiertos</span>
         </div>
       </div>
@@ -696,8 +696,8 @@
 
       // Descontar primero inventario cocido, luego convertir faltante a crudo limpio
       const missingCooked = Math.max(0, projectedSales - invCooked);
-      const rawRequired = missingCooked > 0 ? (missingCooked / utilYield) : 0;
-      const netToBuy = Math.max(0, rawRequired - invRaw);
+      let rawRequired = missingCooked > 0 ? (missingCooked / utilYield) : 0;
+      let netToBuy = Math.max(0, rawRequired - invRaw);
 
       // Si el corte tiene merma de limpieza (ej. Pecho de res entero -> Brisket limpio)
       const purchasedRaw = Number(item.purchasedRaw) || 0;
@@ -708,7 +708,19 @@
       } else if (mermaPct > 0 && mermaPct < 60 && utilYield < 0.99 && (item.id === "brisket" || item.id === "pastrami")) {
         cleanYield = 1 - (mermaPct / 100);
       }
-      const grossToBuy = cleanYield < 0.99 ? (netToBuy / cleanYield) : netToBuy;
+      let grossToBuy = cleanYield < 0.99 ? (netToBuy / cleanYield) : netToBuy;
+
+      // Si el Excel en Drive trae sus propias columnas calculadas y estamos en escenario Base (0%) sin edición manual, usar valores exactos de Excel
+      const isBaseUnedited = (Number(state.bufferPct) === 0) && !item.manualEdited;
+      if (isBaseUnedited && item.hasExcelBuyCol) {
+        netToBuy = Math.max(0, Number(item.excelNetBuy) || 0);
+        if (item.hasExcelRawCol && Number(item.excelRawClean) >= 0) {
+          rawRequired = Number(item.excelRawClean) || 0;
+        }
+        if (item.hasExcelGrossCol && Number(item.excelGrossBruta) >= 0) {
+          grossToBuy = Number(item.excelGrossBruta) || netToBuy;
+        }
+      }
 
       // Cobertura total en equivalente cocido
       const availCookedEq = invCooked + (invRaw * utilYield);
@@ -848,7 +860,7 @@
       const globalCoverage = totalSales > 0 ? Math.min(100, (totalCookedEqStock / totalSales) * 100) : 100;
 
       document.getElementById("kpiNetBuy").textContent = fmtWeight(totalNetBuy, 2);
-      document.getElementById("kpiBuyCount").textContent = `${toBuyCount} cortes por pedir`;
+      document.getElementById("kpiBuyCount").textContent = `${toBuyCount} cortes • A pedir al proveedor`;
       document.getElementById("kpiUrgentCount").textContent = `${urgentCount} críticos`;
 
       document.getElementById("kpiProjectedSales").textContent = fmtWeight(totalSales, 2);
@@ -861,7 +873,7 @@
       document.getElementById("kpiCoveragePct").textContent = `${globalCoverage.toFixed(0)}% cub.`;
 
       document.getElementById("kpiRawRequired").textContent = fmtWeight(totalRawReq, 2);
-      document.getElementById("kpiAvgYield").textContent = `Rend. efec: ${effectiveYieldPct.toFixed(1)}%`;
+      document.getElementById("kpiAvgYield").textContent = `Antes de cava • Rend: ${effectiveYieldPct.toFixed(1)}%`;
       document.getElementById("kpiCoveredCount").textContent = `${coveredCount}/${computed.length} cubiertos`;
     }
 
@@ -1133,6 +1145,7 @@
       if (!target) return;
       const num = Math.max(0, parseFloat(String(rawVal).replace(",", ".")) || 0);
       target[field] = Number(num.toFixed(3));
+      target.manualEdited = true;
       saveState();
       renderAll();
     }
@@ -1300,7 +1313,7 @@
             name: colName,
             purchasedRaw: headers.findIndex(h => h.includes("bruta") && h.includes("comprada")),
             cleanRaw: headers.findIndex(h => h.includes("limpia") && (h.includes("cruda") || h.includes("pechobruto"))),
-            merma: headers.findIndex(h => h === "merma" || (h.includes("merma") && !h.includes("incluida") && !h.includes("bruta"))),
+            merma: headers.findIndex(h => h === "merma" || (h.includes("merma") && !h.includes("incluida") && !h.includes("bruta") && !h.includes("limpieza"))),
             smokerIn: headers.findIndex(h => h.includes("entrada") || h.includes("ahumador")),
             cookedTotal: headers.findIndex(h => h.includes("cocido") && h.includes("total")),
             retazos: headers.findIndex(h => h.includes("retazos") || h.includes("puntas")),
@@ -1310,8 +1323,11 @@
             salesS: headers.findIndex(h => h.includes("sabado")),
             salesD: headers.findIndex(h => h.includes("domingo")),
             salesTotal: headers.findIndex(h => h.includes("ventas") && (h.includes("totales") || h.includes("fds"))),
+            excelRawClean: headers.findIndex(h => h.includes("limpia") && h.includes("faltante")),
+            excelGrossBruta: headers.findIndex(h => h.includes("carnebruta") && (h.includes("limpieza") || h.includes("merma"))),
             invRaw: headers.findIndex(h => (h.includes("cierre") && h.includes("crudo")) || (h.includes("inv") && h.includes("crudo")) || (h.includes("stock") && h.includes("crudo"))),
-            invCooked: headers.findIndex(h => (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid"))))
+            invCooked: headers.findIndex(h => (h.includes("invcocid")) || (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid")))),
+            excelNetBuy: headers.findIndex(h => (h.includes("neta") && h.includes("comprar")) || (h.includes("carne") && h.includes("comprar")) || h === "acomprar")
           };
 
           let detectedWeek = "";
@@ -1386,7 +1402,10 @@
           salesS,
           salesD: (salesV + salesS + salesD === 0 && salesTot > 0) ? salesTot : salesD,
           invRaw: col.invRaw >= 0 ? parseExcelNumber(row[col.invRaw]) : 0,
-          invCooked: col.invCooked >= 0 ? parseExcelNumber(row[col.invCooked]) : 0
+          invCooked: col.invCooked >= 0 ? parseExcelNumber(row[col.invCooked]) : 0,
+          excelRawClean: col.excelRawClean >= 0 ? parseExcelNumber(row[col.excelRawClean]) : 0,
+          excelGrossBruta: col.excelGrossBruta >= 0 ? parseExcelNumber(row[col.excelGrossBruta]) : 0,
+          excelNetBuy: col.excelNetBuy >= 0 ? parseExcelNumber(row[col.excelNetBuy]) : 0
         });
       }
 
@@ -1398,7 +1417,7 @@
       let maxVal = 0;
       let sumSales = 0;
       rawRows.forEach(rr => {
-        maxVal = Math.max(maxVal, rr.purchasedRaw, rr.smokerIn, rr.invRaw, rr.salesV + rr.salesS + rr.salesD);
+        maxVal = Math.max(maxVal, rr.purchasedRaw, rr.smokerIn, rr.invRaw, rr.invCooked, rr.excelNetBuy, rr.salesV + rr.salesS + rr.salesD);
         sumSales += (rr.salesV + rr.salesS + rr.salesD);
       });
       const isGrams = (sumSales > 500 || maxVal > 500);
@@ -1430,6 +1449,13 @@
           salesD: rr.salesD / scale,
           invRaw: invRawKg,
           invCooked: invCookedKg,
+          hasExcelRawCol: col.excelRawClean >= 0,
+          excelRawClean: rr.excelRawClean / scale,
+          hasExcelGrossCol: col.excelGrossBruta >= 0,
+          excelGrossBruta: rr.excelGrossBruta / scale,
+          hasExcelBuyCol: col.excelNetBuy >= 0,
+          excelNetBuy: rr.excelNetBuy / scale,
+          manualEdited: false,
           costPerKg: savedPrices[id] || 0
         };
       });
