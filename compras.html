@@ -1181,7 +1181,7 @@
      *     (Vía Google Apps Script Web App — Sin copiar/pegar ni subir archivos)
      * =========================================================================
      */
-    function fetchComprasApiJSONP(apiUrl, paramsObj, timeoutMs = 15000) {
+    function fetchComprasApiJSONP(apiUrl, paramsObj, timeoutMs = 35000) {
       return new Promise((resolve, reject) => {
         const cbName = `__cbCompras961_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement("script");
@@ -1326,7 +1326,7 @@
             excelRawClean: headers.findIndex(h => h.includes("limpia") && h.includes("faltante")),
             excelGrossBruta: headers.findIndex(h => h.includes("carnebruta") && (h.includes("limpieza") || h.includes("merma"))),
             invRaw: headers.findIndex(h => (h.includes("cierre") && h.includes("crudo")) || (h.includes("inv") && h.includes("crudo")) || (h.includes("stock") && h.includes("crudo"))),
-            invCooked: headers.findIndex(h => (h.includes("invcocid")) || (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid")))),
+            invCooked: headers.findIndex(h => !h.includes("merma") && !h.includes("faltante") && (h.includes("invcocid") || h.includes("cocidos") || (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid"))))),
             excelNetBuy: headers.findIndex(h => (h.includes("neta") && h.includes("comprar")) || (h.includes("carne") && h.includes("comprar")) || h === "acomprar")
           };
 
