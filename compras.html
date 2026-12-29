@@ -1326,7 +1326,13 @@
             excelRawClean: headers.findIndex(h => h.includes("limpia") && h.includes("faltante")),
             excelGrossBruta: headers.findIndex(h => h.includes("carnebruta") && (h.includes("limpieza") || h.includes("merma"))),
             invRaw: headers.findIndex(h => (h.includes("cierre") && h.includes("crudo")) || (h.includes("inv") && h.includes("crudo")) || (h.includes("stock") && h.includes("crudo"))),
-            invCooked: headers.findIndex(h => !h.includes("merma") && !h.includes("faltante") && (h.includes("invcocid") || h.includes("cocidos") || (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid"))))),
+            invCooked: (() => {
+              const exact = headers.findIndex(h => h === "invcocidos" || h === "invcocido" || h === "inventariococido" || h === "inventariococidos");
+              if (exact >= 0) return exact;
+              const withInv = headers.findIndex(h => (h.includes("inv") && h.includes("cocid")) || (h.includes("stock") && (h.includes("vacio") || h.includes("cocid"))));
+              if (withInv >= 0) return withInv;
+              return headers.findIndex(h => !h.includes("total") && !h.includes("1a") && !h.includes("calidad") && !h.includes("merma") && !h.includes("faltante") && h.includes("cocidos"));
+            })(),
             excelNetBuy: headers.findIndex(h => (h.includes("neta") && h.includes("comprar")) || (h.includes("carne") && h.includes("comprar")) || h === "acomprar")
           };
 
